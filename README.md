@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FIT5032 - Week 3
 
 This template should help get you started developing with Vue 3 in Vite.
@@ -33,3 +34,7 @@ npm run build
 ```sh
 npm run lint
 ```
+=======
+# 5032-Assignments
+This is used for FIT5032 project
+>>>>>>> 5a7416ba09453fe6f6be74059942bc947d879ef1
