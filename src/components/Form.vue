@@ -1,26 +1,25 @@
 <template>
   <div>
-    <!-- 顶部导航（可留可删） -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div class="container">
-        <a class="navbar-brand fw-bold" href="#">📚 Library</a>
+        <a class="navbar-brand fw-bold" href="#">Youth Mental Health System</a>
         <div class="collapse navbar-collapse">
           <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link active" href="#">Home (Week 4)</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">About</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">Contact us</a></li>
+            <li class="nav-item"><a class="nav-link active" href="#">Home </a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Resources </a></li>
+            <li class="nav-item"><a class="nav-link" href="#"> Support</a></li>
           </ul>
         </div>
       </div>
     </nav>
 
     <main class="container py-5">
-      <h2 class="text-center mb-4">🧾 W4. Library Registration Form</h2>
+      <h2 class="text-center mb-4"> Mental Health Registration Form</h2>
       <p class="text-center text-muted mb-5">
         This form includes validation. Registered users will appear in the DataTable and Cards below.
       </p>
 
-      <!-- 表单 -->
+      <!-- Form -->
       <div class="row justify-content-center">
         <div class="col-lg-8">
           <form @submit.prevent="submitForm" class="p-3">
@@ -35,6 +34,8 @@
                   @blur="() => validateName(true)"
                   @input="() => validateName(false)"
                   placeholder="Enter your username"
+                  required
+                  :aria-invalid="!!errors.username"
                 />
                 <div v-if="errors.username" class="form-text text-danger">{{ errors.username }}</div>
               </div>
@@ -49,6 +50,8 @@
                   @blur="() => validatePassword(true)"
                   @input="() => validatePassword(false)"
                   placeholder="At least 8 chars incl. Aa1!"
+                  required
+                  :aria-invalid="!!errors.password"
                 />
                 <div v-if="errors.password" class="form-text text-danger">{{ errors.password }}</div>
               </div>
@@ -64,7 +67,7 @@
 
               <div class="col-md-6">
                 <label for="gender" class="form-label">Gender</label>
-                <select id="gender" class="form-select" v-model="formData.gender">
+                <select id="gender" class="form-select" v-model="formData.gender" required>
                   <option value="" disabled>Select gender</option>
                   <option>male</option>
                   <option>female</option>
@@ -94,27 +97,33 @@
         </div>
       </div>
 
-      <!-- PrimeVue DataTable（无预置数据，提交后才显示行） -->
+      <!-- PrimeVue DataTable -->
       <section class="mt-5">
         <h5 class="mb-3">This is a Primevue Datatable.</h5>
-        <DataTable :value="submittedCards" tableStyle="min-width: 60rem">
-          <Column field="username" header="Username" />
-          <Column field="password" header="Password" :body="maskPassword" />
+        <DataTable :value="submittedCards" dataKey="id" responsiveLayout="scroll" scrollable scrollHeight="400px" tableStyle="min-width: 40rem">
+          <template #header>
+            <div class="p-2 fw-semibold">Submitted Users</div>
+          </template>
+          <template #empty>
+            <div class="p-3 text-center text-muted">No records yet. Submit the form to see data here.</div>
+          </template>
+          <Column field="username" header="Username" sortable />
+          <Column header="Password" :body="maskPassword" />
           <Column field="isAustralian" header="Australian Resident" :body="boolTemplate" />
           <Column field="gender" header="Gender" />
           <Column field="reason" header="Reason" />
         </DataTable>
       </section>
 
-      <!-- Bootstrap Cards（无预置数据，提交后出现） -->
+      <!-- Bootstrap Cards -->
       <section v-if="submittedCards.length" class="mt-4">
         <div class="row g-4">
-          <div v-for="(u, idx) in submittedCards" :key="idx" class="col-12 col-md-6 col-lg-4">
+          <div v-for="u in submittedCards" :key="u.id" class="col-12 col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm">
               <div class="card-header bg-primary text-white fw-semibold">User Information</div>
               <div class="card-body">
                 <p class="mb-2"><span class="fw-semibold">Username:</span> {{ u.username }}</p>
-                <p class="mb-2"><span class="fw-semibold">Password:</span> {{ '•'.repeat(u.password?.length || 0) }}</p>
+                <p class="mb-2"><span class="fw-semibold">Password:</span> {{ maskPassword(u) }}</p>
                 <p class="mb-2">
                   <span class="fw-semibold">Australian Resident:</span> {{ u.isAustralian ? 'Yes' : 'No' }}
                 </p>
@@ -134,6 +143,7 @@ import { ref } from 'vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 
+/* ===== Form state ===== */
 const formData = ref({
   username: '',
   password: '',
@@ -142,11 +152,15 @@ const formData = ref({
   gender: ''
 })
 
-/** 不预置任何数据；提交后才会填充 */
+/* ===== Submitted records with stable ids ===== */
 const submittedCards = ref([])
+let seq = 0
+const genId = () => `u_${Date.now()}_${seq++}`
 
+/* ===== Validation errors ===== */
 const errors = ref({ username: null, password: null })
 
+/* ===== Validation functions ===== */
 const validateName = (blur) => {
   const name = formData.value.username || ''
   if (name.length < 3) {
@@ -179,16 +193,24 @@ const validatePassword = (blur) => {
   }
 }
 
+/* ===== Submit and reset ===== */
 const submitForm = () => {
   validateName(true)
   validatePassword(true)
   if (!errors.value.username && !errors.value.password) {
     const payload = {
-      ...formData.value,
-      gender: (formData.value.gender || '').toString().toLowerCase()
+      id: genId(),
+      username: formData.value.username.trim(),
+      gender: (formData.value.gender || '').toString().toLowerCase(),
+      isAustralian: formData.value.isAustralian,
+      reason: formData.value.reason,
+      passwordLen: (formData.value.password || '').length // only store length, not plaintext
     }
     submittedCards.value.push(payload)
     clearForm()
+  } else {
+    if (errors.value.username) document.getElementById('username')?.focus()
+    else if (errors.value.password) document.getElementById('password')?.focus()
   }
 }
 
@@ -198,8 +220,9 @@ const clearForm = () => {
   errors.value.password = null
 }
 
+/* ===== Helpers for rendering ===== */
 const boolTemplate = (rowData) => (rowData.isAustralian ? 'Yes' : 'No')
-const maskPassword = (rowData) => '•'.repeat(rowData.password?.length || 0)
+const maskPassword = (rowData) => '•'.repeat(rowData.passwordLen || 0)
 </script>
 
 <style scoped>
@@ -208,4 +231,8 @@ main.container { max-width: 1100px; }
 .card { border: 1px solid #e9ecef; border-radius: 12px; }
 .card-header { border-top-left-radius: 12px !important; border-top-right-radius: 12px !important; }
 button.btn { border-radius: 8px; padding: 0.5rem 1rem; }
+@media (max-width: 575.98px) {
+  :deep(.p-datatable) { max-width: 100%; }
+  :deep(.p-datatable-table) { min-width: 32rem !important; }
+}
 </style>
