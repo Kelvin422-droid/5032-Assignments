@@ -98,7 +98,7 @@
       </div>
 
       <!-- PrimeVue DataTable -->
-      <section class="mt-5">
+      <section class="mt-5" v-if="submittedCards.length">
         <h5 class="mb-3">This is a Primevue Datatable.</h5>
         <DataTable :value="submittedCards" dataKey="id" responsiveLayout="scroll" scrollable scrollHeight="400px" tableStyle="min-width: 40rem" class="mb-4">
           <template #header>
