@@ -6,7 +6,7 @@ import Form from "./components/Form.vue";
 <template>
  
 
-  <!-- 这里渲染 Form.vue -->
+  <!-- Form.vue -->
   <Form />
 </template>
 
