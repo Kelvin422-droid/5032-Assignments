@@ -100,7 +100,7 @@
       <!-- PrimeVue DataTable -->
       <section class="mt-5">
         <h5 class="mb-3">This is a Primevue Datatable.</h5>
-        <DataTable :value="submittedCards" dataKey="id" responsiveLayout="scroll" scrollable scrollHeight="400px" tableStyle="min-width: 40rem">
+        <DataTable :value="submittedCards" dataKey="id" responsiveLayout="scroll" scrollable scrollHeight="400px" tableStyle="min-width: 40rem" class="mb-4">
           <template #header>
             <div class="p-2 fw-semibold">Submitted Users</div>
           </template>
@@ -118,7 +118,7 @@
       <!-- Bootstrap Cards -->
       <section v-if="submittedCards.length" class="mt-4">
         <div class="row g-4">
-          <div v-for="u in submittedCards" :key="u.id" class="col-12 col-md-6 col-lg-4">
+          <div v-for="u in submittedCards" :key="u.id" class="col-12 col-sm-6 col-lg-4">
             <div class="card h-100 shadow-sm">
               <div class="card-header bg-primary text-white fw-semibold">User Information</div>
               <div class="card-body">
@@ -233,6 +233,8 @@ main.container { max-width: 1100px; }
 button.btn { border-radius: 8px; padding: 0.5rem 1rem; }
 @media (max-width: 575.98px) {
   :deep(.p-datatable) { max-width: 100%; }
+  :deep(.p-datatable) { max-width: 100%; font-size: 0.9rem; } 
   :deep(.p-datatable-table) { min-width: 32rem !important; }
+  .card-body { font-size: 0.9rem; padding: 0.75rem; }  
 }
 </style>
