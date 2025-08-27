@@ -1,8 +1,8 @@
 // src/router/index.js
 import { createRouter, createWebHashHistory } from 'vue-router'
-import Register from '@/pages/Register.vue'
+import Register from '@/pages/Registration.vue'
 import Profile from '@/pages/Profile.vue'
-import AdminUsers from '@/pages/AdminUsers.vue'
+import AdminUsers from '@/pages/Administration.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
