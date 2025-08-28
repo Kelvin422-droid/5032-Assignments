@@ -1,24 +1,30 @@
-// src/router/index.js
 import { createRouter, createWebHashHistory } from 'vue-router'
-import Register from '@/pages/Registration.vue'
+
+import Home from '@/pages/Home.vue'
+import Community from '@/pages/Community.vue'
+import Support from '@/pages/Support.vue'
+import Registration from '@/pages/Registration.vue'
 import Profile from '@/pages/Profile.vue'
-import AdminUsers from '@/pages/Administration.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: '/', name: 'register', component: Register },
-    { path: '/profile', name: 'profile', component: Profile, meta: { requiresAuth: true } },
-    { path: '/admin/users', name: 'admin-users', component: AdminUsers, meta: { requiresAdmin: true } },
+    { path: '/', name: 'home', component: Home },
+    { path: '/community', name: 'community', component: Community },
+    { path: '/support', name: 'support', component: Support },
+    { path: '/auth', name: 'auth', component: Registration }, // 仅注册
+    { path: '/profile', name: 'profile', component: Profile },
   ],
 })
 
+// 进入 profile 前要求已注册
 router.beforeEach((to) => {
-  const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.currentUser) return { name: 'register' }
-  if (to.meta.requiresAdmin && auth.currentUser?.role !== 'admin') return { name: 'register' }
-  return true
+  if (to.path === '/profile') {
+    const auth = useAuthStore()
+    if (!auth.currentUser) return '/auth'
+  }
 })
 
 export default router
+

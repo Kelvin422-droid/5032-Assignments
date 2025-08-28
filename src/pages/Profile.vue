@@ -1,24 +1,28 @@
-<!-- src/pages/Profile.vue -->
 <script setup>
 import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const u = auth.currentUser
-const mask = (s='') => '•'.repeat(Math.min(String(s).length, 10))
 </script>
 
 <template>
-  <h4>My Profile</h4>
-  <Card v-if="u" class="my-3">
-    <template #title>Client</template>
-    <template #content>
-      <p><strong>Preferred Name:</strong> {{ u.name }}</p>
-      <p><strong>Portal Password:</strong> {{ mask(u.password) }}</p>
-      <p><strong>In Australia:</strong> {{ u.inAustralia ? 'Yes' : 'No' }}</p>
-      <p><strong>Gender:</strong> {{ u.gender }}</p>
-      <p><strong>Goals / Concerns:</strong> {{ u.goals || '-' }}</p>
-      <Tag :value="u.role.toUpperCase()" />
-    </template>
-  </Card>
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h4 class="mb-3">My Profile</h4>
 
-  <button class="btn btn-outline-secondary" @click="$router.push('/')">Back</button>
+      <div v-if="u" class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Client</h5>
+          <p class="mb-2"><b>Preferred Name:</b> {{ u.name }}</p>
+          <p class="mb-2"><b>In Australia:</b> {{ u.inAustralia ? 'Yes' : 'No' }}</p>
+          <p class="mb-2"><b>Gender:</b> {{ u.gender }}</p>
+          <p class="mb-0"><b>Goals / Concerns:</b> {{ u.goals || '-' }}</p>
+        </div>
+      </div>
+
+      <div v-else class="alert alert-warning">
+        You haven't registered yet. Please <router-link to="/auth">register first</router-link>.
+      </div>
+    </div>
+  </div>
 </template>
+
