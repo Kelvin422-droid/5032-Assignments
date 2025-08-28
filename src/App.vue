@@ -1,9 +1,8 @@
-<!-- src/App.vue -->
 <script setup>
 import { useAuthStore } from '@/stores/auth'
 import { onMounted } from 'vue'
 const auth = useAuthStore()
-onMounted(() => auth.seedAdminOnce?.()) // 有就保留，无则可删
+onMounted(() => auth.seedAdminOnce?.()) // 如果没用到，可以删除
 </script>
 
 <template>
@@ -17,9 +16,13 @@ onMounted(() => auth.seedAdminOnce?.()) // 有就保留，无则可删
           <li class="nav-item"><router-link class="nav-link" to="/support">Support</router-link></li>
         </ul>
 
-        <!-- 右上角：只显示 Profile（已注册后） -->
+        <!-- 右上角逻辑 -->
         <div class="ms-auto d-flex align-items-center gap-3">
-          <span class="text-white fw-bold" v-if="auth.currentUser">
+          <!-- 如果没有注册用户 -->
+          <span v-if="!auth.currentUser" class="text-white fw-bold">Welcome</span>
+
+          <!-- 如果已经注册 -->
+          <span v-else class="text-white fw-bold">
             Hello, {{ auth.currentUser.name }}
           </span>
           <router-link
