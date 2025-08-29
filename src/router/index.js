@@ -13,12 +13,11 @@ const router = createRouter({
     { path: '/', name: 'home', component: Home },
     { path: '/community', name: 'community', component: Community },
     { path: '/support', name: 'support', component: Support },
-    { path: '/auth', name: 'auth', component: Registration }, // 仅注册
+    { path: '/auth', name: 'auth', component: Registration }, 
     { path: '/profile', name: 'profile', component: Profile },
   ],
 })
 
-// 进入 profile 前要求已注册
 router.beforeEach((to) => {
   if (to.path === '/profile') {
     const auth = useAuthStore()

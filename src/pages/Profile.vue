@@ -3,7 +3,7 @@
   <div class="container py-4">
     <h2 class="mb-4">My Profile</h2>
 
-    <!-- 个人信息卡片（任意用户都可见） -->
+    
     <div class="card shadow-sm mb-4" v-if="auth.currentUser">
       <div class="card-body">
         <h5 class="card-title">{{ auth.currentUser.name }}</h5>
@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <!-- 管理员额外可见：所有注册用户表 -->
+    
     <div v-if="auth.currentUser && auth.currentUser.role === 'admin'">
       <h4 class="mb-3">All Registered Users</h4>
       <DataTable
@@ -40,7 +40,7 @@
       </DataTable>
     </div>
 
-    <!-- 未注册的提示 -->
+    
     <div v-if="!auth.currentUser" class="alert alert-warning">
       You haven't registered yet. Please <router-link to="/auth">register first</router-link>.
     </div>
