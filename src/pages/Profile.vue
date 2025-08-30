@@ -8,10 +8,10 @@ const auth = useAuthStore()
 
 function doLogout () {
   auth.logout()
-  router.push('/')   // 退出回首页
+  router.push('/')   
 }
 
-// 小工具：把 gender 首字母大写显示
+
 function cap (s) {
   if (!s) return '-'
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -24,7 +24,7 @@ function cap (s) {
       <div class="card-body">
         <h4 class="mb-3">My Profile</h4>
 
-        <!-- 改为 Username，并显示 currentUser 的 name -->
+        
         <p class="mb-1"><strong>Username:</strong> {{ auth.currentUser?.name || '-' }}</p>
         <p class="mb-1"><strong>Role:</strong> {{ auth.currentUser?.role || '-' }}</p>
         <p class="mb-1"><strong>Gender:</strong> {{ cap(auth.currentUser?.gender) }}</p>
@@ -37,7 +37,7 @@ function cap (s) {
       </div>
     </div>
 
-    <!-- 仅 admin 显示所有用户表 -->
+    
     <div v-if="auth.currentUser?.role === 'admin'" class="card shadow-sm">
       <div class="card-body">
         <h5 class="mb-3">All Registered Users</h5>
