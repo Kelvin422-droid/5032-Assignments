@@ -2,7 +2,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
-import router from './router'              
+import router from './router'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './assets/responsiveness.css'
@@ -17,8 +17,14 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 
+
+import { useAuthStore } from '@/stores/auth'
+
 const app = createApp(App)
-app.use(createPinia())
+
+
+const pinia = createPinia()
+app.use(pinia)
 app.use(router)
 app.use(PrimeVue, { theme: Aura })
 
@@ -30,4 +36,7 @@ app.component('Button', Button)
 app.component('Card', Card)
 app.component('Tag', Tag)
 
+
+const auth = useAuthStore()
+auth.init()          
 app.mount('#app')

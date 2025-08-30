@@ -1,14 +1,9 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
-import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const auth = useAuthStore()
 const router = useRouter()
-
-
-onMounted(() => auth.seedAdminOnce?.())
-
 
 function doLogout() {
   auth.logout()
@@ -28,20 +23,22 @@ function doLogout() {
           <li class="nav-item"><router-link class="nav-link" to="/support">Support</router-link></li>
         </ul>
 
-        
         <div class="ms-auto d-flex align-items-center gap-3">
-         
-          <span v-if="!auth.currentUser" class="text-white fw-bold">Welcome</span>
+          <template v-if="!auth.currentUser">
+            <span class="text-white fw-bold">Welcome</span>
+        
+            <router-link
+              class="btn btn-sm btn-outline-light"
+              :to="{ path: '/auth/login', query: { redirect: '/' } }"
+            >
+              Login
+            </router-link>
+          </template>
 
-          
           <template v-else>
             <span class="text-white fw-bold">Hello, {{ auth.currentUser.name }}</span>
-            <router-link to="/profile" class="btn btn-sm btn-outline-light">
-              Profile
-            </router-link>
-            <button class="btn btn-sm btn-outline-danger" @click="doLogout">
-              Logout
-            </button>
+            <router-link to="/profile" class="btn btn-sm btn-outline-light">Profile</router-link>
+            <button class="btn btn-sm btn-outline-danger" @click="doLogout">Logout</button>
           </template>
         </div>
       </div>
