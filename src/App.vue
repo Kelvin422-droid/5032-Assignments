@@ -1,8 +1,19 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
 import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
 const auth = useAuthStore()
-onMounted(() => auth.seedAdminOnce?.()) 
+const router = useRouter()
+
+
+onMounted(() => auth.seedAdminOnce?.())
+
+
+function doLogout() {
+  auth.logout()
+  router.push('/')   
+}
 </script>
 
 <template>
@@ -10,6 +21,7 @@ onMounted(() => auth.seedAdminOnce?.())
     <nav class="navbar navbar-expand-lg shadow-sm mw-nav">
       <div class="container">
         <a class="navbar-brand fw-bold" href="#">MindWell</a>
+
         <ul class="navbar-nav ms-auto gap-3">
           <li class="nav-item"><router-link class="nav-link" to="/">Home</router-link></li>
           <li class="nav-item"><router-link class="nav-link" to="/community">Community</router-link></li>
@@ -18,20 +30,19 @@ onMounted(() => auth.seedAdminOnce?.())
 
         
         <div class="ms-auto d-flex align-items-center gap-3">
-          
+         
           <span v-if="!auth.currentUser" class="text-white fw-bold">Welcome</span>
 
-         
-          <span v-else class="text-white fw-bold">
-            Hello, {{ auth.currentUser.name }}
-          </span>
-          <router-link
-            v-if="auth.currentUser"
-            to="/profile"
-            class="btn btn-sm btn-outline-light"
-          >
-            Profile
-          </router-link>
+          
+          <template v-else>
+            <span class="text-white fw-bold">Hello, {{ auth.currentUser.name }}</span>
+            <router-link to="/profile" class="btn btn-sm btn-outline-light">
+              Profile
+            </router-link>
+            <button class="btn btn-sm btn-outline-danger" @click="doLogout">
+              Logout
+            </button>
+          </template>
         </div>
       </div>
     </nav>

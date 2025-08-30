@@ -1,29 +1,35 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+
+import { createRouter, createWebHistory } from 'vue-router'
+
 
 import Home from '@/pages/Home.vue'
 import Community from '@/pages/Community.vue'
 import Support from '@/pages/Support.vue'
+
+
 import Registration from '@/pages/Registration.vue'
+import Login from '@/pages/Login.vue'
+
+
 import Profile from '@/pages/Profile.vue'
-import { useAuthStore } from '@/stores/auth'
 
-const router = createRouter({
-  history: createWebHashHistory(),
-  routes: [
-    { path: '/', name: 'home', component: Home },
-    { path: '/community', name: 'community', component: Community },
-    { path: '/support', name: 'support', component: Support },
-    { path: '/auth', name: 'auth', component: Registration }, 
-    { path: '/profile', name: 'profile', component: Profile },
-  ],
+const routes = [
+  { path: '/', component: Home },
+  { path: '/community', component: Community },
+  { path: '/support', component: Support },
+
+  
+  { path: '/auth', redirect: '/auth/register' },
+  { path: '/auth/register', component: Registration },
+  { path: '/auth/login', component: Login },
+
+  { path: '/profile', component: Profile },
+
+  
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
+export default createRouter({
+  history: createWebHistory(),
+  routes,
 })
-
-router.beforeEach((to) => {
-  if (to.path === '/profile') {
-    const auth = useAuthStore()
-    if (!auth.currentUser) return '/auth'
-  }
-})
-
-export default router
-

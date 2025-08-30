@@ -7,24 +7,30 @@ import { useAuthStore } from '@/stores/auth'
 const router = useRouter()
 const auth = useAuthStore()
 
-// Register form state
+
 const name = ref('')
+const email = ref('')
 const password = ref('')
+const gender = ref('')
 const inAu = ref(false)
-const gender = ref('female')
 const goals = ref('')
-const asAdmin = ref(false)      // demo only: register as admin when checked
 const err = ref('')
 
 function doRegister () {
   err.value = ''
 
-  // Basic validations
+  // 验证逻辑
   if (name.value.trim().length < 3) {
     err.value = 'Name must be at least 3 characters'
     return
   }
-  // Password rule: ≥8 chars AND at least one uppercase letter
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email.value)) {
+    err.value = 'Please enter a valid email'
+    return
+  }
+
   if (password.value.length < 8) {
     err.value = 'Password must be at least 8 characters'
     return
@@ -34,83 +40,80 @@ function doRegister () {
     return
   }
 
-  // Save to store
-  auth.register(
-    {
-      name: name.value.trim(),
-      password: password.value,
-      inAustralia: inAu.value,
-      gender: gender.value,
-      goals: goals.value.trim(),
-    },
-    asAdmin.value ? 'admin' : 'user'
-  )
+  if (!gender.value) {
+    err.value = 'Please select a gender'
+    return
+  }
 
-  // Go to profile after registration
-  router.push('/profile')
+  
+  auth.register({
+    name: name.value.trim(),
+    email: email.value.trim(),
+    password: password.value, 
+    inAustralia: inAu.value,
+    gender: gender.value,
+    goals: goals.value.trim(),
+  })
+
+ 
+  router.push('/auth/login')
 }
 </script>
 
 <template>
   <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <h4 class="mb-3">Register</h4>
-
-      <div class="card shadow-sm">
+    <div class="col-lg-6">
+      
+      <div class="card shadow-sm mb-4">
         <div class="card-body">
-          <!-- Preferred Name -->
+          <h4 class="mb-3">Register</h4>
+
           <div class="mb-2">
             <label class="form-label">Preferred Name</label>
-            <input v-model="name" class="form-control" placeholder="Alex" />
+            <input v-model="name" class="form-control" placeholder="Alex" required />
           </div>
 
-          <!-- Password -->
           <div class="mb-2">
-            <label class="form-label">Portal Password</label>
-            <input
-              v-model="password"
-              type="password"
-              class="form-control"
-              placeholder="StrongPass123"
-            />
-            <div class="form-text">
-              Password must be ≥ 8 characters and include at least one uppercase letter
-            </div>
+            <label class="form-label">Email</label>
+            <input v-model="email" type="email" class="form-control" placeholder="alex@example.com" required />
           </div>
 
-          <!-- In Australia -->
-          <div class="form-check mb-2">
-            <input v-model="inAu" id="inAu" type="checkbox" class="form-check-input" />
-            <label class="form-check-label" for="inAu">In Australia</label>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input v-model="password" type="password" class="form-control" placeholder="StrongPass123" required />
+            <div class="form-text">≥ 8 chars & at least 1 uppercase</div>
           </div>
 
-          <!-- Gender -->
           <div class="mb-2">
             <label class="form-label">Gender</label>
-            <select v-model="gender" class="form-select">
+            <select v-model="gender" class="form-select" required>
+              <option disabled value="">-- select --</option>
               <option value="female">female</option>
               <option value="male">male</option>
               <option value="other">other</option>
             </select>
           </div>
 
-          <!-- Goals / Concerns -->
+          <div class="form-check mb-2">
+            <input v-model="inAu" id="inAu" type="checkbox" class="form-check-input" />
+            <label class="form-check-label" for="inAu">In Australia</label>
+          </div>
+
           <div class="mb-3">
             <label class="form-label">Goals / Concerns</label>
             <textarea v-model="goals" class="form-control" rows="3"></textarea>
           </div>
 
-          <!-- (Optional) Register as Admin for demo -->
-          <div class="form-check mb-3">
-            <input v-model="asAdmin" id="asAdmin" type="checkbox" class="form-check-input" />
-            <label class="form-check-label" for="asAdmin">Register as Admin (demo)</label>
-          </div>
-
-          <!-- Submit -->
-          <button class="btn btn-dark" @click="doRegister">Start now</button>
-
-          <!-- Error -->
+          <button class="btn btn-dark w-100" @click="doRegister">Register</button>
           <div class="text-danger mt-3" v-if="err">{{ err }}</div>
+        </div>
+      </div>
+
+      
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <p class="mb-2">Already have an account?</p>
+          <router-link to="/auth/login" class="btn btn-outline-dark">Go to Login</router-link>
         </div>
       </div>
     </div>

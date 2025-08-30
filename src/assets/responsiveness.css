@@ -1,0 +1,25 @@
+/* src/assets/responsive.css */
+
+/* <576px */
+@media (max-width: 575.98px) {
+  h1, h2 { font-size: 1.5rem; }
+  .btn-lg { width: 100%; }
+  .card-body { font-size: 0.9rem; }
+}
+
+/* 576–768px */
+@media (min-width: 576px) and (max-width: 768px) {
+  h1, h2 { font-size: 1.75rem; }
+  .navbar-nav .nav-link { font-size: 0.9rem; }
+}
+
+/* 992–1200px */
+@media (min-width: 992px) and (max-width: 1200px) {
+  .card-body { font-size: 1rem; padding: 1.25rem; }
+}
+
+/* >1400px */
+@media (min-width: 1400px) {
+  .container { max-width: 1320px; }
+  h1 { font-size: 3rem; }
+}
