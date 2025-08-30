@@ -7,9 +7,9 @@ const auth = useAuthStore()
 
 function onStartNow () {
   if (auth.isLoggedIn) {
-    router.push('/profile') // 已登录 → 去个人页（你也可改成其它）
+    router.push('/profile') 
   } else {
-    router.push({ path: '/auth/login', query: { redirect: '/' } }) // 未登录 → 登录，并带回跳地址
+    router.push({ path: '/auth/login', query: { redirect: '/' } })
   }
 }
 </script>
