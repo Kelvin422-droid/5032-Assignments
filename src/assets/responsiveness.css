@@ -1,24 +1,43 @@
 /* src/assets/responsive.css */
 
-/* <576px */
 @media (max-width: 575.98px) {
   h1, h2 { font-size: 1.5rem; }
   .btn-lg { width: 100%; }
   .card-body { font-size: 0.9rem; }
+
+  
+  .mw-nav .navbar-nav { display: none; }            
+  .navbar-toggler { display: block !important; }     
+
+  
+  .mw-collapsed .navbar-nav { display: block !important; }
+  .mw-collapsed .nav-link {
+    display: block;
+    padding: .75rem 0;
+    color: #fff !important;
+  }
+
+ 
+  .p-datatable-wrapper { overflow-x: auto; }
+  .p-datatable-table { min-width: 640px; }
+
+  
+  .form-control, .form-select, textarea { width: 100%; }
 }
 
-/* 576–768px */
+
 @media (min-width: 576px) and (max-width: 768px) {
   h1, h2 { font-size: 1.75rem; }
   .navbar-nav .nav-link { font-size: 0.9rem; }
+  .card { margin: 0 auto; max-width: 540px; }
 }
 
-/* 992–1200px */
 @media (min-width: 992px) and (max-width: 1200px) {
   .card-body { font-size: 1rem; padding: 1.25rem; }
+  .container { max-width: 960px; }
 }
 
-/* >1400px */
+
 @media (min-width: 1400px) {
   .container { max-width: 1320px; }
   h1 { font-size: 3rem; }
