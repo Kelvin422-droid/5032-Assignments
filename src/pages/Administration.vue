@@ -1,4 +1,4 @@
-<!-- src/pages/AdminUsers.vue -->
+
 <script setup>
 import { ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
