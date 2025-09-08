@@ -13,6 +13,10 @@ import Login from '@/pages/Login.vue'
 
 import Profile from '@/pages/Profile.vue'
 
+import FirsebaseSignIn from '@/views/FirebaseSignIn.vue'
+import FirebaseRegister from '@/views/FirebaseRegister.vue'
+
+
 const routes = [
   { path: '/', component: Home },
   { path: '/community', component: Community },
@@ -24,6 +28,17 @@ const routes = [
   { path: '/auth/login', component: Login },
 
   { path: '/profile', component: Profile },
+
+  { 
+    path: '/FireLogin',
+    name: 'FireLogin',
+    component: FirsebaseSignIn
+  },
+
+  { path: '/FireRegister', 
+    name: 'FireRegister', 
+    component: FirebaseRegister },
+
 
   
   { path: '/:pathMatch(.*)*', redirect: '/' },

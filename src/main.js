@@ -1,4 +1,3 @@
-// src/main.js
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
@@ -17,11 +16,28 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 
-
 import { useAuthStore } from '@/stores/auth'
 
-const app = createApp(App)
+// ✅ Firebase imports
+import { initializeApp } from "firebase/app"
+import { getAuth } from "firebase/auth"
 
+// ✅ Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyABVq-YNOynbdxZ8ePSwzbJgP1HJYjhCSc",
+  authDomain: "mental-health-282a3.firebaseapp.com",
+  projectId: "mental-health-282a3",
+  storageBucket: "mental-health-282a3.appspot.com",   // ⚠️ 注意这里，应该是 appspot.com 不是 firebasestorage.app
+  messagingSenderId: "454126462974",
+  appId: "1:454126462974:web:72d50bf92eda15548382af"
+}
+
+// ✅ Initialize Firebase
+const firebaseApp = initializeApp(firebaseConfig)
+export const auth = getAuth(firebaseApp)
+
+// ---------- Vue App ----------
+const app = createApp(App)
 
 const pinia = createPinia()
 app.use(pinia)
@@ -36,7 +52,8 @@ app.component('Button', Button)
 app.component('Card', Card)
 app.component('Tag', Tag)
 
+const authStore = useAuthStore()
+authStore.init()
 
-const auth = useAuthStore()
-auth.init()          
 app.mount('#app')
+

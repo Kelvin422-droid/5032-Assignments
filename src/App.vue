@@ -38,6 +38,15 @@ function closeNav () { navOpen.value = false }
           <li class="nav-item">
             <router-link @click="closeNav" class="nav-link" to="/support">Support</router-link>
           </li>
+          <li class="nav-item">
+    <router-link @click="closeNav" class="nav-link" :to="{ name: 'FireLogin' }">
+      Firebase Login
+      <li class="nav-item">
+  <router-link @click="closeNav" class="nav-link" :to="{ name: 'FireRegister' }">
+    Register</router-link>
+</li>
+    </router-link>
+  </li>
         </ul>
 
         
@@ -64,6 +73,15 @@ function closeNav () { navOpen.value = false }
           <li class="nav-item"><router-link @click="closeNav" class="nav-link" to="/">Home</router-link></li>
           <li class="nav-item"><router-link @click="closeNav" class="nav-link" to="/community">Community</router-link></li>
           <li class="nav-item"><router-link @click="closeNav" class="nav-link" to="/support">Support</router-link></li>
+          <li class="nav-item">
+    <router-link @click="closeNav" class="nav-link" :to="{ name: 'FireLogin' }">
+      Firebase Login
+    </router-link>
+  </li>
+  <li class="nav-item">
+  <router-link @click="closeNav" class="nav-link" :to="{ name: 'FireRegister' }">Register</router-link>
+</li>
+
         </ul>
         <div class="mt-3 d-flex gap-2">
           <template v-if="!auth.currentUser">
