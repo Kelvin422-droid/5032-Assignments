@@ -5,6 +5,7 @@ import router from './router'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './assets/responsiveness.css'
+import 'bootstrap/dist/js/bootstrap.bundle.min.js'   // ✅ 确保 dropdown/accordion 可用
 
 import PrimeVue from 'primevue/config'
 import Aura from '@primevue/themes/aura'
@@ -16,18 +17,17 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 
-import { useAuthStore } from '@/stores/auth'
-
 // ✅ Firebase imports
 import { initializeApp } from "firebase/app"
 import { getAuth } from "firebase/auth"
+import { getFirestore } from "firebase/firestore"
 
 // ✅ Firebase config
 const firebaseConfig = {
   apiKey: "AIzaSyABVq-YNOynbdxZ8ePSwzbJgP1HJYjhCSc",
   authDomain: "mental-health-282a3.firebaseapp.com",
   projectId: "mental-health-282a3",
-  storageBucket: "mental-health-282a3.appspot.com",   // ⚠️ 注意这里，应该是 appspot.com 不是 firebasestorage.app
+  storageBucket: "mental-health-282a3.appspot.com",
   messagingSenderId: "454126462974",
   appId: "1:454126462974:web:72d50bf92eda15548382af"
 }
@@ -35,6 +35,7 @@ const firebaseConfig = {
 // ✅ Initialize Firebase
 const firebaseApp = initializeApp(firebaseConfig)
 export const auth = getAuth(firebaseApp)
+export const db = getFirestore(firebaseApp)
 
 // ---------- Vue App ----------
 const app = createApp(App)
@@ -52,8 +53,6 @@ app.component('Button', Button)
 app.component('Card', Card)
 app.component('Tag', Tag)
 
-const authStore = useAuthStore()
-authStore.init()
-
 app.mount('#app')
+
 

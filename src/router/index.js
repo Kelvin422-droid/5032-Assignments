@@ -30,12 +30,12 @@ const routes = [
   { path: '/profile', component: Profile },
 
   { 
-    path: '/FireLogin',
+    path: '/auth/firebase-logi',
     name: 'FireLogin',
     component: FirsebaseSignIn
   },
 
-  { path: '/FireRegister', 
+  { path: '/auth/firebase-register', 
     name: 'FireRegister', 
     component: FirebaseRegister },
 
