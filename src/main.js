@@ -20,7 +20,7 @@ import Tag from 'primevue/tag'
 // ✅ Firebase imports
 import { initializeApp } from "firebase/app"
 import { getAuth } from "firebase/auth"
-import { getFirestore } from "firebase/firestore"
+import { initializeFirestore } from "firebase/firestore"
 
 // ✅ Firebase config
 const firebaseConfig = {
@@ -35,7 +35,10 @@ const firebaseConfig = {
 // ✅ Initialize Firebase
 const firebaseApp = initializeApp(firebaseConfig)
 export const auth = getAuth(firebaseApp)
-export const db = getFirestore(firebaseApp)
+export const db = initializeFirestore(firebaseApp, {
+  experimentalForceLongPolling: true,
+  useFetchStreams: false
+})
 
 // ---------- Vue App ----------
 const app = createApp(App)

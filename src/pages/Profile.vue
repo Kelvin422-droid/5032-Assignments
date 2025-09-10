@@ -1,57 +1,52 @@
-<!-- src/pages/Profile.vue -->
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { auth, db } from '@/main'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { doc, getDoc } from 'firebase/firestore'
 
 const router = useRouter()
-const auth = useAuthStore()
+const loading = ref(true)
+const u = ref({ username: '-', gender: '-', inAustralia: false, goals: '-' })
+const role = ref('-')
 
-function doLogout () {
-  auth.logout()
-  router.push('/')   
-}
+onMounted(() => {
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { router.push('/auth/firebase-login'); return }
+    const us = await getDoc(doc(db, 'users', user.uid))
+    if (us.exists()) {
+      const d = us.data()
+      u.value.username = d.username || '-'
+      u.value.gender = d.gender || '-'
+      u.value.inAustralia = !!d.inAustralia
+      u.value.goals = d.goals || '-'
+    }
+    const rs = await getDoc(doc(db, 'roles', user.uid))
+    role.value = rs.exists() ? (rs.data().role || '-') : '-'
+    loading.value = false
+  })
+})
 
-
-function cap (s) {
-  if (!s) return '-'
-  return s.charAt(0).toUpperCase() + s.slice(1)
+const logout = async () => {
+  await signOut(auth)
+  router.push('/')
 }
 </script>
 
 <template>
-  <div class="container py-5">
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h4 class="mb-3">My Profile</h4>
+  <section class="container py-5">
+    <h2 class="fw-bold mb-4">My Profile</h2>
 
-        
-        <p class="mb-1"><strong>Username:</strong> {{ auth.currentUser?.name || '-' }}</p>
-        <p class="mb-1"><strong>Role:</strong> {{ auth.currentUser?.role || '-' }}</p>
-        <p class="mb-1"><strong>Gender:</strong> {{ cap(auth.currentUser?.gender) }}</p>
-        <p class="mb-1">
-          <strong>In Australia:</strong> {{ auth.currentUser?.inAustralia ? 'Yes' : 'No' }}
-        </p>
-        <p class="mb-1"><strong>Goals:</strong> {{ auth.currentUser?.goals || '-' }}</p>
+    <div v-if="loading">Loading…</div>
+    <div v-else class="card p-4">
+      <p><b>Username:</b> {{ u.username }}</p>
+      <p><b>Role:</b> {{ role }}</p>
+      <p><b>Gender:</b> {{ u.gender }}</p>
+      <p><b>In Australia:</b> {{ u.inAustralia ? 'Yes' : 'No' }}</p>
+      <p><b>Goals:</b> {{ u.goals }}</p>
 
-        <button class="btn btn-outline-danger mt-3" @click="doLogout">Logout</button>
-      </div>
+      <Button class="mt-3" label="Logout" severity="danger" @click="logout" />
     </div>
-
-    
-    <div v-if="auth.currentUser?.role === 'admin'" class="card shadow-sm">
-      <div class="card-body">
-        <h5 class="mb-3">All Registered Users</h5>
-        <DataTable :value="auth.users" dataKey="name" tableStyle="min-width: 50rem">
-          <Column field="name" header="Name" sortable />
-          <Column field="gender" header="Gender" sortable />
-          <Column header="In Australia">
-            <template #body="{ data }">{{ data.inAustralia ? 'Yes' : 'No' }}</template>
-          </Column>
-          <Column field="goals" header="Goals / Concerns" />
-          <Column field="role" header="Role" sortable />
-        </DataTable>
-        <div v-if="!auth.users?.length" class="text-muted mt-2">No users yet.</div>
-      </div>
-    </div>
-  </div>
+  </section>
 </template>
+
