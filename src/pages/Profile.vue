@@ -7,23 +7,34 @@ import { doc, getDoc } from 'firebase/firestore'
 
 const router = useRouter()
 const loading = ref(true)
-const u = ref({ username: '-', gender: '-', inAustralia: false, goals: '-' })
+const errorText = ref('')
+
+const userData = ref({ username: '-', email: '-', gender: '-', inAustralia: false, goals: '-' })
 const role = ref('-')
 
 onMounted(() => {
   onAuthStateChanged(auth, async (user) => {
     if (!user) { router.push('/auth/firebase-login'); return }
-    const us = await getDoc(doc(db, 'users', user.uid))
-    if (us.exists()) {
-      const d = us.data()
-      u.value.username = d.username || '-'
-      u.value.gender = d.gender || '-'
-      u.value.inAustralia = !!d.inAustralia
-      u.value.goals = d.goals || '-'
+    try {
+      const us = await getDoc(doc(db, 'users', user.uid))
+      if (us.exists()) {
+        const d = us.data()
+        userData.value = {
+          username: d.username || '-',
+          email: d.email || user.email,
+          gender: d.gender || '-',
+          inAustralia: !!d.inAustralia,
+          goals: d.goals || '-'
+        }
+      }
+      const rs = await getDoc(doc(db, 'roles', user.uid))
+      role.value = rs.exists() ? (rs.data().role || '-') : '-'
+    } catch (e) {
+      console.error('Profile load error:', e)
+      errorText.value = `Failed to load profile: ${e?.code || ''} ${e?.message || ''}`
+    } finally {
+      loading.value = false
     }
-    const rs = await getDoc(doc(db, 'roles', user.uid))
-    role.value = rs.exists() ? (rs.data().role || '-') : '-'
-    loading.value = false
   })
 })
 
@@ -36,17 +47,21 @@ const logout = async () => {
 <template>
   <section class="container py-5">
     <h2 class="fw-bold mb-4">My Profile</h2>
-
     <div v-if="loading">Loading…</div>
+
     <div v-else class="card p-4">
-      <p><b>Username:</b> {{ u.username }}</p>
+      <p v-if="errorText" class="text-danger small">{{ errorText }}</p>
+
+      <p><b>Username:</b> {{ userData.username }}</p>
+      <p><b>Email:</b> {{ userData.email }}</p>
       <p><b>Role:</b> {{ role }}</p>
-      <p><b>Gender:</b> {{ u.gender }}</p>
-      <p><b>In Australia:</b> {{ u.inAustralia ? 'Yes' : 'No' }}</p>
-      <p><b>Goals:</b> {{ u.goals }}</p>
+      <p><b>Gender:</b> {{ userData.gender }}</p>
+      <p><b>In Australia:</b> {{ userData.inAustralia ? 'Yes' : 'No' }}</p>
+      <p><b>Goals:</b> {{ userData.goals }}</p>
 
       <Button class="mt-3" label="Logout" severity="danger" @click="logout" />
     </div>
   </section>
 </template>
+
 

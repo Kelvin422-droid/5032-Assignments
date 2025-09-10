@@ -11,8 +11,15 @@ const displayName = ref('')
 onMounted(() => {
   onAuthStateChanged(auth, async (user) => {
     if (user) {
-      const snap = await getDoc(doc(db, 'users', user.uid))
-      displayName.value = snap.exists() ? (snap.data().username || snap.data().fullName || user.email) : user.email
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid))
+        displayName.value = snap.exists()
+          ? (snap.data().username || user.email)
+          : user.email
+      } catch (e) {
+        console.error('App.vue load user error:', e)
+        displayName.value = user.email
+      }
     } else {
       displayName.value = ''
     }
@@ -29,7 +36,12 @@ const goLogin = () => router.push('/auth/firebase-login')
       <div class="container">
         <a class="navbar-brand" @click.prevent="router.push('/')">MindWell</a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarContent"
+        >
           <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -79,6 +91,7 @@ const goLogin = () => router.push('/auth/firebase-login')
   .container { max-width: 1320px; }
 }
 </style>
+
 
 
 
