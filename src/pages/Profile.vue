@@ -11,6 +11,8 @@ const errorText = ref('')
 const role = ref('user')
 const userData = ref({ username:'-', email:'-', gender:'-', inAustralia:false, goals:'-' })
 
+
+
 const logout = async () => { await signOut(auth); router.push('/auth/firebase-signin') }
 
 onMounted(() => {
