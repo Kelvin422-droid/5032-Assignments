@@ -1,11 +1,10 @@
-// functions/index.js  —— v2 写法（firebase-functions ^6，admin ^12）
+// functions/index.js （firebase-functions ^6，admin ^12）
 const { onCall } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2/options');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 
-if (!admin.apps.length) admin.initializeApp(); // 本地 Emulator & 线上都适用
-const db = admin.firestore();
+if (!admin.apps.length) admin.initializeApp(); 
 
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
@@ -78,7 +77,7 @@ exports.saveProfile = onCall(async (request) => {
       });
     } else {
       const cur = snap.data() || {};
-      const role = cur.role ?? 'user'; // 不允许前端改角色
+      const role = cur.role ?? 'user'; 
       tx.set(ref, {
         username, email, gender, inAustralia, goals, role,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
