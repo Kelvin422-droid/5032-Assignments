@@ -35,12 +35,12 @@
 
           <!-- 右侧区域 -->
           <ul class="navbar-nav">
-            <!-- 仅 Admin 可见的 Admin 菜单（保持与原版样式一致） -->
+            <!-- 仅 Admin 可见 -->
             <li v-if="isAuthed && isAdmin" class="nav-item">
               <router-link class="nav-link" to="/admin">Admin</router-link>
             </li>
 
-            <!-- 未登录：Sign in -->
+            <!-- 未登录 -->
             <li v-if="!isAuthed" class="nav-item">
               <router-link class="nav-link" to="/auth/firebase-login">Sign in</router-link>
             </li>
@@ -58,7 +58,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href="#" @click.prevent="goProfile">Profile</a>
+                <a class="dropdown-item" href="#" @click.prevent="goProfile">Profile</a>
                 </li>
                 <li>
                   <router-link class="dropdown-item" to="/support">Support</router-link>
@@ -81,100 +81,61 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue"
-import { useRouter } from "vue-router"
-import { auth, db } from "@/main"
-import { onAuthStateChanged, getIdTokenResult, signOut } from "firebase/auth"
-import { doc, getDoc } from "firebase/firestore"
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import { auth, db } from '@/main'
+import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth'
+import { doc, getDoc, onSnapshot } from 'firebase/firestore'
 
 const router = useRouter()
-
-// 状态
 const isAuthed = ref(false)
 const isAdmin  = ref(false)
-const displayName = ref("")
-const loadingUser = ref(true)
+const displayName = ref('')
+const stopUserDoc = ref(null)
 
-// 工具：邮箱前缀兜底
-const emailLocal = (email) => (email ? email.split("@")[0] : "")
+const emailLocal = (email) => (email ? email.split('@')[0] : '')
 
-// 读取 Firestore 的用户名
-async function loadFirestoreUsername(uid) {
-  try {
-    const snap = await getDoc(doc(db, "users", uid))
-    if (snap.exists()) {
-      const d = snap.data()
-      return d.username || d.name || ""
-    }
-  } catch (_) {}
-  return ""
+async function resolveIsAdmin(uid) {
+  const snap = await getDoc(doc(db, 'users', uid))
+  return snap.exists() && snap.data().role === 'admin'
 }
 
-// 解析是否为管理员：支持 custom claims、users/{uid}.role、roles/{uid}.role
-
-  async function resolveIsAdmin(user) {
-  // 1) Custom Claims（若用 Admin SDK/云函数设置过 admin:true）
-  try {
-    await user.getIdToken(true) // 强制刷新，拿到最新 claims
-    const { claims } = await getIdTokenResult(user)
-    if (claims?.admin === true) return true
-  } catch (e) {
-    console.warn('claims check failed', e)
-  }
-
-  // 2) Firestore: users/{uid}.role === 'admin' 或 isAdmin === true
-  try {
-    const u = await getDoc(doc(db, 'users', user.uid))
-    if (u.exists() && (u.data().role === 'admin' || u.data().isAdmin === true)) return true
-  } catch (e) {
-    console.warn('users role check failed', e)
-  }
-
-  // 3) Firestore: roles/{uid}.role === 'admin' 或 isAdmin === true
-  try {
-    const r = await getDoc(doc(db, 'roles', user.uid))
-    if (r.exists() && (r.data().role === 'admin' || r.data().isAdmin === true)) return true
-  } catch (e) {
-    console.warn('roles check failed', e)
-  }
-
-  // 4) Firestore: Admin/{uid}.role === 'admin' 或 isAdmin === true
-  try {
-    const a = await getDoc(doc(db, 'Admin', user.uid))
-    if (a.exists() && (a.data().role === 'admin' || a.data().isAdmin === true)) return true
-  } catch (e) {
-    console.warn('Admin collection check failed', e)
-  }
-
-  return false
-}
-
-// 载入登录用户显示名 + admin 状态
 onMounted(() => {
   onAuthStateChanged(auth, async (user) => {
-    loadingUser.value = true
+    // 先清理旧的订阅
+    if (stopUserDoc.value) { stopUserDoc.value(); stopUserDoc.value = null }
 
     if (!user) {
       isAuthed.value = false
       isAdmin.value = false
-      displayName.value = ""
-      loadingUser.value = false
+      displayName.value = ''
       return
     }
 
     isAuthed.value = true
+    // 先用一个兜底的显示名（避免空白）
+    displayName.value = user.displayName || emailLocal(user.email)
 
-    // 显示名优先级：auth.displayName → Firestore users/{uid}.username → email 前缀
-    let name = user.displayName
-    if (!name) name = await loadFirestoreUsername(user.uid)
-    if (!name) name = emailLocal(user.email)
-    displayName.value = name
+    // 判定管理员（看 users/{uid}.role）
+    isAdmin.value = await resolveIsAdmin(user.uid)
 
-    // 解析是否为 admin（决定是否显示 Admin 菜单）
-    isAdmin.value = await resolveIsAdmin(user)
-
-    loadingUser.value = false
+    // 关键：订阅 users/{uid}，一拿到 username 就覆盖 Navbar 文案
+    stopUserDoc.value = onSnapshot(doc(db, 'users', user.uid), async (snap) => {
+      if (!snap.exists()) return
+      const n = snap.data().username || snap.data().name || ''
+      if (n && displayName.value !== n) {
+        displayName.value = n
+        // 顺手把 Auth 的 displayName 也补齐（以后直接拿得到）
+        if (!auth.currentUser?.displayName) {
+          try { await updateProfile(auth.currentUser, { displayName: n }) } catch {}
+        }
+      }
+    })
   })
+})
+
+onBeforeUnmount(() => {
+  if (stopUserDoc.value) stopUserDoc.value()
 })
 
 // 点击头像名称跳个人资料
@@ -184,10 +145,10 @@ function goProfile() {
 
 // 退出登录
 async function logout() {
-  await signOut(auth)
-  router.push("/")
+  try { await signOut(auth) } finally { router.push("/") }
 }
 </script>
+
 
 
 

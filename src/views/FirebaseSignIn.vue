@@ -25,7 +25,6 @@
 
     <p v-if="err" class="text-danger small mb-3">{{ err }}</p>
 
-    <!-- 如果你项目里全局注册了 PrimeVue 的 Button，就用它；否则把这个 Button 改成原生 <button class="btn btn-primary w-100"> -->
     <Button type="submit" :disabled="loading" label="Login" class="w-100" />
 
     <p class="mt-3 text-muted">
@@ -41,7 +40,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, db } from '@/main'
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth'
+import { signInWithEmailAndPassword, sendPasswordResetEmail, getIdTokenResult } from 'firebase/auth'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 
 const router = useRouter()
@@ -79,64 +78,96 @@ const forgot = async () => {
   }
 }
 
+// 管理员判定：claims → users/{uid}.role → roles/{uid} → Admin/{uid}
+async function resolveIsAdmin(user) {
+  // 1) custom claims（如果用云函数提权，会在这里体现）
+  try {
+    await user.getIdToken(true) // 强刷，拿最新 claims
+    const { claims } = await getIdTokenResult(user)
+    if (claims?.admin === true) return true
+  } catch (_) {}
+
+  // 2) users/{uid}.role
+  try {
+    const u = await getDoc(doc(db, 'users', user.uid))
+    if (u.exists() && (u.data().role === 'admin' || u.data().isAdmin === true)) return true
+  } catch (_) {}
+
+  // 3) roles/{uid}
+  try {
+    const r = await getDoc(doc(db, 'roles', user.uid))
+    if (r.exists() && (r.data().role === 'admin' || r.data().isAdmin === true)) return true
+  } catch (_) {}
+
+  // 4) Admin/{uid}
+  try {
+    const a = await getDoc(doc(db, 'Admin', user.uid))
+    if (a.exists() && (a.data().role === 'admin' || a.data().isAdmin === true)) return true
+  } catch (_) {}
+
+  return false
+}
+
 const login = async () => {
   if (!validate()) return
   loading.value = true
   err.value = ''
   try {
     const cred = await signInWithEmailAndPassword(auth, email.value, password.value)
-    const uid = cred.user.uid
     const user = cred.user
+    const uid = user.uid
 
-    // 1) 确保 users/{uid} 文档存在（第一次登录的老账号自动补档，防止 Profile 为空）
-    const userDocRef = doc(db, 'users', uid)
-    const userSnap = await getDoc(userDocRef)
-    if (!userSnap.exists()) {
-      await setDoc(userDocRef, {
-        email: user.email,
-        username: user.displayName || user.email.split('@')[0],
-        gender: '-',
-        inAustralia: false,
-        goals: '-',
-        role: 'user',            // 便于 Admin 面板直接读取
-        createdAt: serverTimestamp()
-      })
+    // 刷新 ID Token（确保 claims 最新）
+    try { await user.getIdToken(true) } catch (_) {}
+
+    // 1) 确保 users/{uid} 文档存在（首登或老账号自动补档）
+    try {
+      const userDocRef = doc(db, 'users', uid)
+      const userSnap = await getDoc(userDocRef)
+      if (!userSnap.exists()) {
+        await setDoc(userDocRef, {
+          email: user.email,
+          username: user.displayName || (user.email ? user.email.split('@')[0] : 'User'),
+          gender: '-',
+          inAustralia: false,
+          goals: '-',
+          role: 'user',
+          createdAt: serverTimestamp()
+        }, { merge: true })
+      }
+    } catch (e) {
+      console.warn('ensure users doc failed:', e)
+      // 不阻塞登录流程
     }
 
-    // 2) 可选：确保 roles/{uid} 存在（如你项目其他地方还在读这个集合）
-    const roleRef = doc(db, 'roles', uid)
-    const roleSnap = await getDoc(roleRef)
-    if (!roleSnap.exists()) {
-      await setDoc(roleRef, {
-        role: 'user',
-        createdAt: serverTimestamp()
-      })
+    // 2) 可选：确保 roles/{uid} 存在（若你的其他页面仍依赖它）
+    try {
+      const roleRef = doc(db, 'roles', uid)
+      const roleSnap = await getDoc(roleRef)
+      if (!roleSnap.exists()) {
+        await setDoc(roleRef, { role: 'user', createdAt: serverTimestamp() }, { merge: true })
+      }
+    } catch (e) {
+      // 在 C4 规则下前端写 roles 是禁止的，这里静默忽略即可
+      console.warn('ensure roles doc failed (ignored):', e)
     }
 
-    // 3) 判断是否 Admin（写死使用 Admin/{uid} 集合）
-    const adminDocRef = doc(db, 'Admin', uid)
-    const adminDocSnap = await getDoc(adminDocRef)
-
-    if (adminDocSnap.exists() && adminDocSnap.data().role === 'admin') {
-      // 管理员：跳转 Admin 控制台
-      router.push('/admin')
-    } else {
-      // 普通用户：回首页
-      router.push('/')
-    }
+    // 3) 判断是否管理员并跳转
+    const admin = await resolveIsAdmin(user)
+    router.push(admin ? '/admin' : '/')
   } catch (e) {
     console.error('Login error:', e)
+    const code = e?.code
     err.value =
-      e.code === 'auth/wrong-password'
-        ? 'Wrong password.'
-        : e.code === 'auth/user-not-found'
-        ? 'No user with this email.'
-        : 'Login failed.'
+      code === 'auth/wrong-password' ? 'Wrong password.' :
+      code === 'auth/user-not-found' ? 'No user with this email.' :
+      'Login failed.'
   } finally {
     loading.value = false
   }
 }
 </script>
+
 
 
 

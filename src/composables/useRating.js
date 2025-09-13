@@ -1,8 +1,7 @@
+// src/composables/useRating.js
 import { ref, onMounted } from 'vue'
 import { auth, db } from '@/main'
-import {
-  doc, getDoc, setDoc, onSnapshot, serverTimestamp, runTransaction
-} from 'firebase/firestore'
+import { doc, getDoc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore'
 
 export function useRating(itemId) {
   const myRating = ref(0)
@@ -10,56 +9,58 @@ export function useRating(itemId) {
   const count = ref(0)
   const loading = ref(true)
 
-  const itemRef = doc(db, 'items', itemId)
-
-  // 实时监听汇总
-  const unsub = onSnapshot(itemRef, snap => {
+  
+  const stopItem = onSnapshot(doc(db, 'items', itemId), (snap) => {
     const d = snap.data() || {}
-    avg.value   = Number(d.avgRating   || 0)
-    count.value = Number(d.ratingsCount|| 0)
+    avg.value = Number(d.avgRating || 0)
+    count.value = Number(d.ratingsCount || 0)
   })
 
   async function loadMine() {
-    const user = auth.currentUser
-    if (!user) { myRating.value = 0; return }
-    const rRef = doc(db, 'items', itemId, 'ratings', user.uid)
-    const r = await getDoc(rRef)
+    const u = auth.currentUser
+    if (!u) { myRating.value = 0; return }
+    const r = await getDoc(doc(db, 'items', itemId, 'ratings', u.uid))
     myRating.value = r.exists() ? Number(r.data().rating || 0) : 0
   }
 
-  // 设置评分（创建/更新）+ 事务更新父文档
+ 
   async function rate(stars) {
-    const user = auth.currentUser
-    if (!user) throw new Error('Please sign in')
+    const u = auth.currentUser
+    if (!u) throw new Error('Please sign in')
+    const n = Number(stars)
+    if (!(n >= 1 && n <= 5)) throw new Error('stars must be 1..5')
+
+    const myRef = doc(db, 'items', itemId, 'ratings', u.uid)
+    const itemRef = doc(db, 'items', itemId)
 
     await runTransaction(db, async (tx) => {
-      const rRef = doc(db, 'items', itemId, 'ratings', user.uid)
-      const iRef = itemRef
+      const mySnap = await tx.get(myRef)
+      const itemSnap = await tx.get(itemRef)
 
-      const iSnap = await tx.get(iRef)
-      const rSnap = await tx.get(rRef)
+      const prev = mySnap.exists() ? Number(mySnap.data().rating || 0) : null
+      const d = itemSnap.exists() ? itemSnap.data() : {}
+      let sum = Number(d.ratingsSum || 0)
+      let cnt = Number(d.ratingsCount || 0)
 
-      const d = iSnap.exists() ? iSnap.data() : {}
-      let sum   = Number(d.ratingsSum   || 0)
-      let cnt   = Number(d.ratingsCount || 0)
-
-      if (rSnap.exists()) {
-        const old = Number(rSnap.data().rating || 0)
-        sum = sum - old + stars
+      if (prev == null) {
+        
+        tx.set(myRef, { rating: n, updatedAt: serverTimestamp() }, { merge: true })
+        sum += n; cnt += 1
       } else {
-        sum = sum + stars
-        cnt = cnt + 1
+        
+        tx.update(myRef, { rating: n, updatedAt: serverTimestamp() })
+        sum += (n - prev)
       }
-      const avgRating = cnt > 0 ? Number((sum / cnt).toFixed(2)) : 0
 
-      tx.set(rRef, { rating: stars, updatedAt: serverTimestamp() }, { merge: true })
-      tx.set(iRef, { ratingsSum: sum, ratingsCount: cnt, avgRating }, { merge: true })
+      const average = cnt > 0 ? Number((sum / cnt).toFixed(2)) : 0
+      tx.set(itemRef, { ratingsSum: sum, ratingsCount: cnt, avgRating: average }, { merge: true })
     })
 
-    myRating.value = stars
+    myRating.value = n
   }
 
   onMounted(async () => { await loadMine(); loading.value = false })
-
-  return { myRating, avg, count, loading, rate, dispose: () => unsub() }
+  return { myRating, avg, count, loading, rate, dispose: () => stopItem() }
 }
+
+

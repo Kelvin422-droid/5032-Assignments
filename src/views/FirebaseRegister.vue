@@ -4,10 +4,12 @@ import { useRouter } from 'vue-router'
 import { auth, db } from '@/main'
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth'
 import { setDoc, doc, serverTimestamp } from 'firebase/firestore'
+import { sanitizeText } from '@/utils/sanitize'
+
 
 const router = useRouter()
 
-// 表单字段
+
 const username = ref('')
 const age = ref('')
 const email = ref('')
@@ -17,11 +19,11 @@ const gender = ref('')
 const inAustralia = ref(false)
 const goals = ref('')
 
-// 状态
+
 const err = ref('')
 const loading = ref(false)
 
-// 简单校验
+
 const validate = () => {
   err.value = ''
   if (!username.value.trim()) return (err.value = 'Username is required.')
@@ -33,36 +35,36 @@ const validate = () => {
   return true
 }
 
-// 注册
+
 const register = async () => {
   if (!validate()) return
   loading.value = true
   err.value = ''
   try {
-    // 1) 账号注册（会自动登录当前用户）
+    
     const cred = await createUserWithEmailAndPassword(auth, email.value, password.value)
     const user = cred.user
+    
 
-    // 2) 同步 Auth 头像名称（Navbar “Hello, username” 会优先用它）
+    
     await updateProfile(user, { displayName: username.value })
 
-    // 3) 写入 Firestore：users/{uid}（默认角色直接放在这里）
-    await setDoc(
-      doc(db, 'users', user.uid),
-      {
-        username: username.value,
-        email: user.email,                 // 用后端返回的 email
-        age: Number(age.value) || null,    // 转 number
-        gender: gender.value || '-',
-        inAustralia: !!inAustralia.value,
-        goals: goals.value || '-',
-        role: 'user',                      // 默认角色
-        createdAt: serverTimestamp()
-      },
-      { merge: true }
-    )
+    
+  await setDoc(
+  doc(db, 'users', user.uid),
+  {
+    username: sanitizeText(username.value, 30),   
+    email: user.email,
+    age: Number(age.value) || null,
+    gender: sanitizeText(gender.value, 20),
+    inAustralia: !!inAustralia.value,
+    goals: sanitizeText(goals.value, 280),        
+    createdAt: serverTimestamp()
+  },
+  { merge: true }
+)
 
-    // 4) 成功后跳首页（或你想要的页面）
+    
     router.push('/')
   } catch (e) {
     console.error('Register failed:', e)

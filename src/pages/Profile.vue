@@ -10,12 +10,13 @@ const loading = ref(true)
 const errorText = ref('')
 
 const userData = ref({ username: '-', email: '-', gender: '-', inAustralia: false, goals: '-' })
-const role = ref('-')
+const role = ref('user') // ← 默认兜底为 user
 
 onMounted(() => {
   onAuthStateChanged(auth, async (user) => {
     if (!user) { router.push('/auth/firebase-login'); return }
     try {
+      // 读取 users/{uid}
       const us = await getDoc(doc(db, 'users', user.uid))
       if (us.exists()) {
         const d = us.data()
@@ -26,9 +27,15 @@ onMounted(() => {
           inAustralia: !!d.inAustralia,
           goals: d.goals || '-'
         }
+        // 优先用 users.role
+        if (d.role) role.value = d.role
       }
-      const rs = await getDoc(doc(db, 'roles', user.uid))
-      role.value = rs.exists() ? (rs.data().role || '-') : '-'
+
+      // 如果 users 里没有 role，再回退到 roles/{uid}
+      if (!us.exists() || !us.data()?.role) {
+        const rs = await getDoc(doc(db, 'roles', user.uid))
+        if (rs.exists() && rs.data().role) role.value = rs.data().role
+      }
     } catch (e) {
       console.error('Profile load error:', e)
       errorText.value = `Failed to load profile: ${e?.code || ''} ${e?.message || ''}`
@@ -63,5 +70,6 @@ const logout = async () => {
     </div>
   </section>
 </template>
+
 
 
