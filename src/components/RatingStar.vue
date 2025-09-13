@@ -2,7 +2,7 @@
 import { ref, watch, computed } from 'vue'
 
 const props = defineProps({
-  modelValue: { type: Number, default: 0 },  // 当前星级
+  modelValue: { type: Number, default: 0 },  
   readonly:   { type: Boolean, default: false },
   max:        { type: Number, default: 5 },
   size:       { type: Number, default: 24 },  // px

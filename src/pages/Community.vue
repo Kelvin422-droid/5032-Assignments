@@ -4,7 +4,7 @@ import { db } from '@/main'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import RatingWidget from '@/components/RatingWidget.vue'
 
-// ✅ 给每个话题一个稳定的 id（用于 Firestore: items/{id}）
+
 const topics = [
   {
     id: 'topic-balancing-uni-life',
@@ -32,7 +32,7 @@ const topics = [
   }
 ]
 
-// ✅ 第一次出现这些话题时，确保 Firestore 里有对应的 items/{id} 父文档
+
 async function ensureItemDoc(id, title) {
   const ref = doc(db, 'items', id)
   const snap = await getDoc(ref)
@@ -52,7 +52,7 @@ async function ensureItemDoc(id, title) {
 }
 
 onMounted(async () => {
-  // 逐条补齐（不存在才创建），避免你去控制台手动加
+  
   await Promise.all(topics.map(t => ensureItemDoc(t.id, t.title)))
 })
 </script>
@@ -76,7 +76,7 @@ onMounted(async () => {
                 <Tag v-for="(tag,j) in t.tags" :key="j" :value="tag" />
               </div>
 
-              <!-- ✅ 评分挂件：与 items/{id} 对齐 -->
+              
               <div class="mt-1">
                 <RatingWidget :item-id="t.id" />
               </div>

@@ -26,7 +26,7 @@ import { collection, onSnapshot, deleteDoc, doc } from "firebase/firestore"
 
 const users = ref([])
 
-// 实时监听 users 集合
+
 onMounted(() => {
   const q = collection(db, "users")
   onSnapshot(q, (querySnapshot) => {
@@ -37,7 +37,7 @@ onMounted(() => {
   })
 })
 
-// 删除用户
+
 const deleteUser = async (id) => {
   if (confirm("Are you sure you want to delete this user?")) {
     await deleteDoc(doc(db, "users", id))

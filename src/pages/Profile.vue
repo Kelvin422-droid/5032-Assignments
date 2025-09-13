@@ -3,52 +3,42 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, db } from '@/main'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, onSnapshot } from 'firebase/firestore'
 
 const router = useRouter()
 const loading = ref(true)
 const errorText = ref('')
+const role = ref('user')
+const userData = ref({ username:'-', email:'-', gender:'-', inAustralia:false, goals:'-' })
 
-const userData = ref({ username: '-', email: '-', gender: '-', inAustralia: false, goals: '-' })
-const role = ref('user') // ← 默认兜底为 user
+const logout = async () => { await signOut(auth); router.push('/auth/firebase-signin') }
 
 onMounted(() => {
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) { router.push('/auth/firebase-login'); return }
-    try {
-      // 读取 users/{uid}
-      const us = await getDoc(doc(db, 'users', user.uid))
-      if (us.exists()) {
-        const d = us.data()
-        userData.value = {
-          username: d.username || '-',
-          email: d.email || user.email,
-          gender: d.gender || '-',
-          inAustralia: !!d.inAustralia,
-          goals: d.goals || '-'
-        }
-        // 优先用 users.role
-        if (d.role) role.value = d.role
-      }
-
-      // 如果 users 里没有 role，再回退到 roles/{uid}
-      if (!us.exists() || !us.data()?.role) {
-        const rs = await getDoc(doc(db, 'roles', user.uid))
-        if (rs.exists() && rs.data().role) role.value = rs.data().role
-      }
-    } catch (e) {
-      console.error('Profile load error:', e)
-      errorText.value = `Failed to load profile: ${e?.code || ''} ${e?.message || ''}`
-    } finally {
+  onAuthStateChanged(auth, (user) => {
+    if (!user) { router.push('/auth/firebase-signin'); return }
+    const refUser = doc(db, 'users', user.uid)     // ⚠️ 只允许读自己的 UID 文档
+    console.log('[profile read]', 'users', user.uid)
+    onSnapshot(refUser, (snap) => {
       loading.value = false
-    }
+      if (!snap.exists()) {
+        errorText.value = 'Profile not found.'
+        return
+      }
+      const data = snap.data() || {}
+      userData.value = {
+        username: data.username ?? '-',
+        email: data.email ?? user.email ?? '-',
+        gender: data.gender ?? '-',
+        inAustralia: !!data.inAustralia,
+        goals: data.goals ?? '-',
+      }
+      role.value = data.role ?? 'user'
+    }, (err) => {
+      loading.value = false
+      errorText.value = 'Failed to load profile: ' + err.message
+    })
   })
 })
-
-const logout = async () => {
-  await signOut(auth)
-  router.push('/')
-}
 </script>
 
 <template>

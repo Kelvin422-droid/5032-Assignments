@@ -41,7 +41,7 @@ function sev(t) {
       </div>
     </div>
 
-    <!-- 折叠分组 -->
+    
     <div class="accordion" id="supportAccordion">
       <div class="accordion-item" v-for="t in types" :key="t" v-show="byType(t).length">
         <h2 class="accordion-header">

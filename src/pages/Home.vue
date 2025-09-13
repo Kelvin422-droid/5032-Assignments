@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-// 点击 “Start Now” → 进入 Firebase 版注册页
+
 const goStart = () => router.push('/auth/firebase-register')
 </script>
 
@@ -15,7 +15,7 @@ const goStart = () => router.push('/auth/firebase-register')
       <Button label="Start Now" @click="goStart" />
     </div>
 
-    <!-- 三张功能卡（等高+悬停更美观） -->
+    
     <div class="row g-4">
       <div class="col-md-4">
         <div class="mw-card h-100">
@@ -63,7 +63,7 @@ const goStart = () => router.push('/auth/firebase-register')
       </div>
     </div>
 
-    <!-- 快速入口 -->
+    
     <div class="row g-3 mt-4">
       <div class="col-md-4">
         <div class="mw-card h-100">

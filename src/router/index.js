@@ -10,7 +10,7 @@ import FirebaseSignIn from '@/views/FirebaseSignIn.vue'
 import FirebaseRegister from '@/views/FirebaseRegister.vue'
 import AdminDashboard from '@/pages/AdminDashboard.vue'
 
-// 🔐 C4：用 claims 优先，其次再回退到 Firestore 里的 users/roles/Admin
+//  C4
 import { auth, db } from '@/main'
 import { getIdTokenResult } from 'firebase/auth'
 import { doc, getDoc } from 'firebase/firestore'
@@ -39,10 +39,10 @@ const router = createRouter({
   routes,
 })
 
-/** 判定是否管理员（优先 custom claims；回退 users/roles/Admin 三处任一命中即通过） */
+
 async function isAdmin(user) {
   try {
-    // 强刷一次，拿到最新 claims（比如刚被提权）
+    
     await user.getIdToken(true)
     const { claims } = await getIdTokenResult(user)
     if (claims?.admin === true) return true
@@ -66,7 +66,7 @@ async function isAdmin(user) {
   return false
 }
 
-/** 全局守卫：guestOnly、requiresAuth、requiresAdmin */
+
 router.beforeEach(async (to, from, next) => {
   const needAuth  = to.matched.some(r => r.meta?.requiresAuth)
   const needAdmin = to.matched.some(r => r.meta?.requiresAdmin)
@@ -74,22 +74,22 @@ router.beforeEach(async (to, from, next) => {
 
   const user = auth.currentUser
 
-  // 已登录访问 guestOnly（登录/注册）→ 回首页
+  
   if (guestOnly && user) return next('/')
 
-  // 不需要登录/管理员，直接放行
+  
   if (!needAuth && !needAdmin) return next()
 
-  // 需要登录
+  
   if (!user) return next({ path: '/auth/firebase-login', query: { redirect: to.fullPath } })
 
-  // 需要管理员
+  
   if (needAdmin) {
     const ok = await isAdmin(user)
     return ok ? next() : next('/')
   }
 
-  // 仅需要登录
+ 
   return next()
 })
 
