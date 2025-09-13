@@ -7,13 +7,10 @@ const admin = require('firebase-admin');
 if (!admin.apps.length) admin.initializeApp(); // 本地 Emulator & 线上都适用
 const db = admin.firestore();
 
-// 按需改区域；本地 Emulator 不受影响
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
 /**
  * rate(data: { itemId: string, stars: number })
- * - 仅已登录用户可调（onCall 会把 auth 注入）
- * - 事务：写/改自己的 ratings 子文档，同时聚合到父文档
  */
 exports.rate = onCall(async (request) => {
   const uid = request.auth?.uid;
@@ -54,8 +51,7 @@ exports.rate = onCall(async (request) => {
 
 /**
  * saveProfile(data: { username?, gender?, inAustralia?, goals? })
- * - 仅已登录用户可调
- * - 创建/更新 users/{uid}（role 只在首次设为 'user'，之后保持原值）
+
  */
 exports.saveProfile = onCall(async (request) => {
   const uid = request.auth?.uid;
@@ -94,7 +90,7 @@ exports.saveProfile = onCall(async (request) => {
   return { ok: true };
 });
 
-/* 如需：只有已是 admin 的调用者才能授予别人 admin（可选）
+/*
 exports.setAdmin = onCall(async (request) => {
   if (request.auth?.token?.admin !== true) throw new Error('permission-denied');
   const targetUid = request.data?.uid;

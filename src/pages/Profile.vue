@@ -16,7 +16,7 @@ const logout = async () => { await signOut(auth); router.push('/auth/firebase-si
 onMounted(() => {
   onAuthStateChanged(auth, (user) => {
     if (!user) { router.push('/auth/firebase-signin'); return }
-    const refUser = doc(db, 'users', user.uid)     // ⚠️ 只允许读自己的 UID 文档
+    const refUser = doc(db, 'users', user.uid)    
     console.log('[profile read]', 'users', user.uid)
     onSnapshot(refUser, (snap) => {
       loading.value = false

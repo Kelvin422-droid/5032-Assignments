@@ -5,8 +5,8 @@ import { useRating } from '@/composables/useRating'
 import { auth } from '@/main'
 
 const props = defineProps({
-  itemId: { type: String, required: true },     // 要评分的对象ID
-  title:  { type: String, default: '' },        // 可选：标题
+  itemId: { type: String, required: true },     
+  title:  { type: String, default: '' },        
   readonlyWhenSignedOut: { type: Boolean, default: true }
 })
 
