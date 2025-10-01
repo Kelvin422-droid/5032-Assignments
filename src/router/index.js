@@ -5,7 +5,8 @@ import Home from '@/pages/Home.vue'
 import Community from '@/pages/Community.vue'
 import Support from '@/pages/Support.vue'
 import Profile from '@/pages/Profile.vue'
-
+import EmailPage from '@/pages/EmailPage.vue'
+import TablesPage from '@/pages/TablesPage.vue'
 import FirebaseSignIn from '@/views/FirebaseSignIn.vue'
 import FirebaseRegister from '@/views/FirebaseRegister.vue'
 import AdminDashboard from '@/pages/AdminDashboard.vue'
@@ -19,6 +20,9 @@ const routes = [
   { path: '/', component: Home },
   { path: '/community', component: Community },
   { path: '/support', component: Support },
+
+  { path: '/email', name: 'Email', component: EmailPage, meta: { requiresAuth: true } },
+  { path: '/tables', name: 'Tables', component: TablesPage, meta: { requiresAuth: true } },
 
   { path: '/profile', component: Profile, meta: { requiresAuth: true } },
 
