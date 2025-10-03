@@ -2,6 +2,9 @@
 import { ref, onMounted, computed } from 'vue'
 import { DataTable, Column } from 'primevue'
 import { getProducts } from '@/services/firestore'
+import jsPDF from 'jspdf'
+import 'jspdf-autotable'
+import Papa from 'papaparse'
 
 const rows = 10
 const filters = ref({ name: '', category: '', price: '' })
@@ -45,45 +48,256 @@ const filtered = computed(() =>
     return nameMatch && categoryMatch && priceMatch
   })
 )
+
+function exportToPDF() {
+  try {
+    const doc = new jsPDF()
+    
+    // Add title
+    doc.setFontSize(18)
+    doc.text('Products Report', 14, 22)
+    
+    // Add export date
+    doc.setFontSize(10)
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 32)
+    
+    // Prepare data for table
+    const headers = [['ID', 'Product Name', 'Category', 'Price', 'Rating']]
+    const data = filtered.value.map(product => [
+      product.id || '',
+      product.name || '',
+      product.category || '',
+      `$${(product.price || 0).toFixed(2)}`,
+      (product.rating || 0).toFixed(1)
+    ])
+    
+    // Check if autoTable is available
+    if (typeof doc.autoTable === 'function') {
+      // Generate table using autoTable
+      doc.autoTable({
+        head: headers,
+        body: data,
+        startY: 40,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [66, 139, 202] }
+      })
+    } else {
+      // Fallback: Create simple table manually
+      let yPosition = 40
+      const cellHeight = 8
+      
+      // Headers
+      doc.setFontSize(8)
+      doc.setFont(undefined, 'bold')
+      headers[0].forEach((header, index) => {
+        doc.text(header, 14 + (index * 35), yPosition)
+      })
+      yPosition += cellHeight
+      
+      // Data rows
+      doc.setFont(undefined, 'normal')
+      data.forEach(row => {
+        row.forEach((cell, index) => {
+          doc.text(String(cell), 14 + (index * 35), yPosition)
+        })
+        yPosition += cellHeight
+      })
+    }
+    
+    // Save the PDF
+    doc.save('products-report.pdf')
+  } catch (error) {
+    console.error('PDF export error:', error)
+    alert('PDF export failed. Please try CSV export instead.')
+  }
+}
+
+function exportToCSV() {
+  const csvData = filtered.value.map(product => ({
+    ID: product.id,
+    'Product Name': product.name,
+    Category: product.category,
+    Price: product.price,
+    Rating: product.rating
+  }))
+  
+  const csv = Papa.unparse(csvData)
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', 'products-data.csv')
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+}
+
+function clearFilters() {
+  filters.value = { name: '', category: '', price: '' }
+}
 </script>
 
 <template>
   <div class="mb-4">
-    <h3>Products Table</h3>
-    <div class="row mb-3">
-      <div class="col-md-4">
-        <input v-model="filters.name" class="form-control" placeholder="Filter by product name" />
-      </div>
-      <div class="col-md-4">
-        <input v-model="filters.category" class="form-control" placeholder="Filter by category" />
-      </div>
-      <div class="col-md-4">
-        <input v-model="filters.price" class="form-control" placeholder="Filter by price" />
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 id="products-table-heading">Products Table</h3>
+      <div class="btn-group" role="group" aria-label="Export options">
+        <button 
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          @click="exportToPDF"
+          aria-label="Export products data to PDF"
+          title="Export to PDF"
+        >
+          📄 PDF
+        </button>
+        <button 
+          type="button"
+          class="btn btn-outline-success btn-sm"
+          @click="exportToCSV"
+          aria-label="Export products data to CSV"
+          title="Export to CSV"
+        >
+          📊 CSV
+        </button>
       </div>
     </div>
+
+    <form role="search" aria-labelledby="products-table-heading">
+      <fieldset>
+        <legend class="visually-hidden">Filter products</legend>
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <label for="product-name-filter" class="form-label">Filter by product name</label>
+            <input 
+              id="product-name-filter"
+              v-model="filters.name" 
+              class="form-control" 
+              placeholder="Enter product name"
+              autocomplete="off"
+              aria-describedby="product-name-help"
+            />
+            <div id="product-name-help" class="form-text visually-hidden">
+              Filter products by entering part of the product name
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="category-filter" class="form-label">Filter by category</label>
+            <input 
+              id="category-filter"
+              v-model="filters.category" 
+              class="form-control" 
+              placeholder="Enter category"
+              autocomplete="off"
+              aria-describedby="category-help"
+            />
+            <div id="category-help" class="form-text visually-hidden">
+              Filter products by category such as Digital, Physical, or Service
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="price-filter" class="form-label">Filter by price</label>
+            <input 
+              id="price-filter"
+              v-model="filters.price" 
+              class="form-control" 
+              placeholder="Enter price"
+              autocomplete="off"
+              aria-describedby="price-help"
+            />
+            <div id="price-help" class="form-text visually-hidden">
+              Filter products by price value
+            </div>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button 
+              type="button"
+              class="btn btn-secondary"
+              @click="clearFilters"
+              aria-label="Clear all filters"
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
+      </fieldset>
+    </form>
     
-    <DataTable 
-      :value="filtered" 
-      paginator 
-      :rows="rows" 
-      :loading="loading"
-      sortField="name"
-      :sortOrder="1"
-      class="p-datatable-gridlines"
+    <div 
+      role="region" 
+      aria-labelledby="products-table-heading"
+      aria-describedby="products-table-description"
     >
-      <Column field="id" header="ID" sortable style="width: 10%"></Column>
-      <Column field="name" header="Product Name" sortable style="width: 35%"></Column>
-      <Column field="category" header="Category" sortable style="width: 20%"></Column>
-      <Column field="price" header="Price" sortable style="width: 15%">
-        <template #body="slotProps">
-          ${{ slotProps.data.price?.toFixed(2) }}
-        </template>
-      </Column>
-      <Column field="rating" header="Rating" sortable style="width: 20%">
-        <template #body="slotProps">
-          {{ slotProps.data.rating?.toFixed(1) }} ⭐
-        </template>
-      </Column>
-    </DataTable>
+      <div id="products-table-description" class="visually-hidden">
+        Interactive table showing {{ filtered.length }} products with sorting and filtering capabilities. 
+        Use arrow keys to navigate and Enter to sort columns.
+      </div>
+      
+      <DataTable 
+        :value="filtered" 
+        paginator 
+        :rows="rows" 
+        :loading="loading"
+        sortField="name"
+        :sortOrder="1"
+        class="p-datatable-gridlines"
+        :paginator-template="'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown'"
+        :rows-per-page-options="[10, 25, 50]"
+        responsive-layout="scroll"
+        aria-label="Products data table"
+      >
+        <Column 
+          field="id" 
+          header="ID" 
+          sortable 
+          style="width: 10%"
+          aria-label="Product ID"
+        ></Column>
+        <Column 
+          field="name" 
+          header="Product Name" 
+          sortable 
+          style="width: 35%"
+          aria-label="Product name"
+        ></Column>
+        <Column 
+          field="category" 
+          header="Category" 
+          sortable 
+          style="width: 20%"
+          aria-label="Product category"
+        ></Column>
+        <Column 
+          field="price" 
+          header="Price" 
+          sortable 
+          style="width: 15%"
+          aria-label="Product price in dollars"
+        >
+          <template #body="slotProps">
+            <span aria-label="Price: ${{ slotProps.data.price?.toFixed(2) }}">
+              ${{ slotProps.data.price?.toFixed(2) }}
+            </span>
+          </template>
+        </Column>
+        <Column 
+          field="rating" 
+          header="Rating" 
+          sortable 
+          style="width: 20%"
+          aria-label="Product rating out of 5 stars"
+        >
+          <template #body="slotProps">
+            <span aria-label="Rating: {{ slotProps.data.rating?.toFixed(1) }} out of 5 stars">
+              {{ slotProps.data.rating?.toFixed(1) }} ⭐
+            </span>
+          </template>
+        </Column>
+      </DataTable>
+    </div>
   </div>
 </template>

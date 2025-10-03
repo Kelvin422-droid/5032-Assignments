@@ -1,11 +1,14 @@
 <template>
   <div id="app">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <!-- Skip to main content link for screen readers -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" role="navigation" aria-label="Main navigation">
       <div class="container-fluid">
-       
-        <router-link class="navbar-brand" to="/">MindWell</router-link>
+        <!-- Brand/Logo -->
+        <router-link class="navbar-brand" to="/" aria-label="MindWell - Home">MindWell</router-link>
 
-       
+        <!-- Mobile menu toggle -->
         <button
           class="navbar-toggler"
           type="button"
@@ -13,65 +16,70 @@
           data-bs-target="#navbarNavDropdown"
           aria-controls="navbarNavDropdown"
           aria-expanded="false"
-          aria-label="Toggle navigation"
+          aria-label="Toggle navigation menu"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
 
-        
+        <!-- Navigation menu -->
         <div class="collapse navbar-collapse" id="navbarNavDropdown">
-         
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <router-link class="nav-link" to="/">Home</router-link>
+          <!-- Main navigation links -->
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0" role="menubar">
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/" role="menuitem">Home</router-link>
             </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/community">Community</router-link>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/community" role="menuitem">Community</router-link>
             </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/support">Support</router-link>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/support" role="menuitem">Support</router-link>
             </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/email">Email</router-link>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/email" role="menuitem">Email</router-link>
             </li>
-            <li class="nav-item">
-              <router-link class="nav-link" to="/tables">Tables</router-link>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/tables" role="menuitem">Tables</router-link>
+            </li>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/map" role="menuitem">Map</router-link>
             </li>
           </ul>
 
-          
-          <ul class="navbar-nav">
-            <!-- 仅 Admin 可见 -->
-            <li v-if="isAuthed && isAdmin" class="nav-item">
-              <router-link class="nav-link" to="/admin">Admin</router-link>
+          <!-- User menu -->
+          <ul class="navbar-nav" role="menubar">
+            <!-- Admin link (only visible to admins) -->
+            <li v-if="isAuthed && isAdmin" class="nav-item" role="none">
+              <router-link class="nav-link" to="/admin" role="menuitem" aria-label="Admin dashboard">Admin</router-link>
             </li>
 
-            
-            <li v-if="!isAuthed" class="nav-item">
-              <router-link class="nav-link" to="/auth/firebase-login">Sign in</router-link>
+            <!-- Sign in link (only visible when not authenticated) -->
+            <li v-if="!isAuthed" class="nav-item" role="none">
+              <router-link class="nav-link" to="/auth/firebase-login" role="menuitem">Sign in</router-link>
             </li>
 
-            
-            <li v-else class="nav-item dropdown">
+            <!-- User dropdown (only visible when authenticated) -->
+            <li v-else class="nav-item dropdown" role="none">
               <a
                 class="nav-link dropdown-toggle"
                 href="#"
                 role="button"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
+                :aria-label="'User menu for ' + displayName"
+                id="user-dropdown"
               >
                 Hello, {{ displayName }}
               </a>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                <a class="dropdown-item" href="#" @click.prevent="goProfile">Profile</a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="user-dropdown" role="menu">
+                <li role="none">
+                  <a class="dropdown-item" href="#" @click.prevent="goProfile" role="menuitem">Profile</a>
                 </li>
-                <li>
-                  <router-link class="dropdown-item" to="/support">Support</router-link>
+                <li role="none">
+                  <router-link class="dropdown-item" to="/support" role="menuitem">Support</router-link>
                 </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <a class="dropdown-item" href="#" @click.prevent="logout">Logout</a>
+                <li role="separator"><hr class="dropdown-divider" /></li>
+                <li role="none">
+                  <a class="dropdown-item" href="#" @click.prevent="logout" role="menuitem">Logout</a>
                 </li>
               </ul>
             </li>
@@ -81,8 +89,10 @@
       </div>
     </nav>
 
-    
-    <router-view />
+    <!-- Main content area -->
+    <main id="main-content" role="main" tabindex="-1">
+      <router-view />
+    </main>
   </div>
 </template>
 

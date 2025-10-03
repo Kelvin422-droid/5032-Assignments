@@ -5,6 +5,7 @@ import router from './router'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './assets/responsiveness.css'
+import './assets/accessibility.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'   
 
 import PrimeVue from 'primevue/config'

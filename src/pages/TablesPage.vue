@@ -35,13 +35,25 @@ import ProductsTable from '@/components/ProductsTable.vue'
 
     <div class="mt-4">
       <div class="alert alert-info">
-        <h5>Table Features:</h5>
-        <ul class="mb-0">
-          <li>✅ <strong>Sorting:</strong> Click on column headers to sort data</li>
-          <li>✅ <strong>Pagination:</strong> Limited to 10 rows per page</li>
-          <li>✅ <strong>Column-specific Search:</strong> Filter by individual columns</li>
-          <li>✅ <strong>Real-time Filtering:</strong> Results update as you type</li>
-        </ul>
+        <h5>📊 Data Table Features:</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <ul class="mb-0">
+              <li>✅ <strong>Sorting:</strong> Click on column headers to sort data</li>
+              <li>✅ <strong>Pagination:</strong> Limited to 10 rows per page</li>
+              <li>✅ <strong>Column-specific Search:</strong> Filter by individual columns</li>
+              <li>✅ <strong>Real-time Filtering:</strong> Results update as you type</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <ul class="mb-0">
+              <li>✅ <strong>PDF Export:</strong> Export filtered data as PDF report</li>
+              <li>✅ <strong>CSV Export:</strong> Download data in spreadsheet format</li>
+              <li>✅ <strong>Keyboard Navigation:</strong> Full accessibility support</li>
+              <li>✅ <strong>Screen Reader Compatible:</strong> WCAG 2.1 AA compliant</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </div>
