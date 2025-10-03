@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .endpoint { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { background: #f5f5f5; padding: 10px; border-radius: 3px; margin-top: 10px; }
+        button { background: #007bff; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔌 Mental Health App - API Test Page</h1>
+    
+    <div class="endpoint">
+        <h3>📊 GET /stats - Application Statistics</h3>
+        <p><strong>URL:</strong> <code>https://us-central1-mental-health-282a3.cloudfunctions.net/api/stats</code></p>
+        <button onclick="testStats()">Test Stats API</button>
+        <div id="statsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="endpoint">
+        <h3>👥 GET /users - User Data (Public)</h3>
+        <p><strong>URL:</strong> <code>https://us-central1-mental-health-282a3.cloudfunctions.net/api/users</code></p>
+        <button onclick="testUsers()">Test Users API</button>
+        <div id="usersResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="endpoint">
+        <h3>⭐ GET /ratings - Ratings and Feedback</h3>
+        <p><strong>URL:</strong> <code>https://us-central1-mental-health-282a3.cloudfunctions.net/api/ratings</code></p>
+        <button onclick="testRatings()">Test Ratings API</button>
+        <div id="ratingsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const baseUrl = 'https://us-central1-mental-health-282a3.cloudfunctions.net/api';
+
+        async function testStats() {
+            const resultDiv = document.getElementById('statsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>⏳ Loading...</p>';
+            
+            try {
+                const response = await fetch(`${baseUrl}/stats`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h4>✅ Success!</h4>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                    <h5>📈 Statistics Summary:</h5>
+                    <ul>
+                        <li>总用户数: ${data.data.totalUsers}</li>
+                        <li>澳大利亚用户: ${data.data.australianUsers}</li>
+                        <li>管理员用户: ${data.data.adminUsers}</li>
+                        <li>总评分数: ${data.data.totalRatings}</li>
+                        <li>平均评分: ${data.data.averageRating}</li>
+                    </ul>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testUsers() {
+            const resultDiv = document.getElementById('usersResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>⏳ Loading...</p>';
+            
+            try {
+                const response = await fetch(`${baseUrl}/users`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h4>✅ Success!</h4>
+                    <p><strong>用户总数:</strong> ${data.count}</p>
+                    <h5>📋 Sample Data (First 3 users):</h5>
+                    <pre>${JSON.stringify(data.data.slice(0, 3), null, 2)}</pre>
+                    <p><em>Note: Email and sensitive data are excluded for privacy</em></p>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testRatings() {
+            const resultDiv = document.getElementById('ratingsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>⏳ Loading...</p>';
+            
+            try {
+                const response = await fetch(`${baseUrl}/ratings`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h4>✅ Success!</h4>
+                    <h5>📊 Rating Statistics:</h5>
+                    <ul>
+                        <li>总评分数: ${data.statistics.totalRatings}</li>
+                        <li>平均评分: ${data.statistics.averageRating}</li>
+                    </ul>
+                    <h5>💬 Recent Ratings:</h5>
+                    <pre>${JSON.stringify(data.data.slice(0, 5), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

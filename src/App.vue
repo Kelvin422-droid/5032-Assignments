@@ -43,6 +43,9 @@
             <li class="nav-item" role="none">
               <router-link class="nav-link" to="/map" role="menuitem">Map</router-link>
             </li>
+            <li class="nav-item" role="none">
+              <router-link class="nav-link" to="/api" role="menuitem">API</router-link>
+            </li>
           </ul>
 
           <!-- User menu -->
