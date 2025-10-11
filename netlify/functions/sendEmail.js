@@ -12,7 +12,7 @@ exports.handler = async (event) => {
 
     await sgMail.send({
       to,
-      from: "no-reply@yourdomain.com", // 替换成你的验证过的发信地址/域
+      from: process.env.SENDGRID_FROM_EMAIL || "no-reply@yourdomain.com", // 从环境变量读取已验证的发信地址
       subject,
       text,
       html,

@@ -118,7 +118,7 @@ exports.sendEmail = onRequest(
       
       logger.info('Sending email', { to, subject, hasAttachments: !!attachments?.length, isBulk });
 
-      const transporter = nodemailer.createTransporter({
+      const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: { user: EMAIL_USER, pass: EMAIL_PASS }
       });
@@ -198,7 +198,7 @@ exports.senduseremail = onRequest(
         return res.status(400).json({ error: 'Subject and message are required' });
       }
 
-      const transporter = nodemailer.createTransporter({
+      const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: { user: EMAIL_USER, pass: EMAIL_PASS }
       });
