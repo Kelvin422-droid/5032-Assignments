@@ -11,7 +11,7 @@ const filters = ref({ name: '', category: '', price: '' })
 const products = ref([])
 const loading = ref(true)
 
-// 模拟数据作为后备
+// Mock data as fallback
 const mockProducts = [
   { id: 'p1', name: 'Meditation App Pro', category: 'Digital', price: 29.99, rating: 4.5 },
   { id: 'p2', name: 'Mindfulness Journal', category: 'Physical', price: 15.99, rating: 4.2 },
@@ -30,7 +30,7 @@ const mockProducts = [
 onMounted(async () => {
   try {
     const firestoreProducts = await getProducts()
-    // 如果Firestore有数据就用，否则用模拟数据
+    // Use Firestore data if available, otherwise use mock data
     products.value = firestoreProducts.length > 0 ? firestoreProducts : mockProducts
   } catch (error) {
     console.log('Using mock data for products')

@@ -11,7 +11,7 @@ const filters = ref({ name: '', email: '', role: '' })
 const users = ref([])
 const loading = ref(true)
 
-// 模拟数据作为后备
+// Mock data as fallback
 const mockUsers = [
   { id: 'u1', name: 'Alice Johnson', email: 'alice@example.com', role: 'user', gender: 'female', inAustralia: true },
   { id: 'u2', name: 'Bob Smith', email: 'bob@example.com', role: 'admin', gender: 'male', inAustralia: false },
@@ -30,7 +30,7 @@ const mockUsers = [
 onMounted(async () => {
   try {
     const firestoreUsers = await getUsers()
-    // 如果Firestore有数据就用，否则用模拟数据
+    // Use Firestore data if available, otherwise use mock data
     users.value = firestoreUsers.length > 0 ? firestoreUsers : mockUsers
   } catch (error) {
     console.log('Using mock data for users')

@@ -1,6 +1,6 @@
-// 可从环境变量读取，或直接写死为你的云函数 URL
+// Can be read from environment variables, or hardcoded to your cloud function URL
 const SEND_EMAIL_URL = import.meta.env.VITE_SEND_EMAIL_URL
-  || "https://sendemail-w2bpig3wlq-uc.a.run.app"; // 使用 Firebase Functions + Nodemailer + Gmail
+  || "https://sendemail-w2bpig3wlq-uc.a.run.app"; // Using Firebase Functions + Nodemailer + Gmail
 
 export async function sendEmail(payload) {
   console.log('Sending email to:', SEND_EMAIL_URL, payload);

@@ -6,8 +6,8 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# 如果你的前端使用了 history 路由，取消下方注释用于 SPA 重定向
-# [[redirects]]
-#   from = "/*"
-#   to = "/index.html"
-#   status = 200
+# If your frontend uses history routing, uncomment the following for SPA redirects
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

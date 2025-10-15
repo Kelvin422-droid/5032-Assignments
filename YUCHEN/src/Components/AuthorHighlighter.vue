@@ -1,5 +1,5 @@
 <template>
-  <!-- 使用 v-html 渲染带高亮的 HTML -->
+  <!-- Use v-html to render highlighted HTML -->
   <div class="prose" v-html="highlightedHtml"></div>
 </template>
 

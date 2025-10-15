@@ -1,15 +1,15 @@
-// --- v2 onCall: 你现有的函数（示例：rate & saveProfile） ---
+// --- v2 onCall: Your existing functions (example: rate & saveProfile) ---
 const { onCall, onRequest } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2/options');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 
-// --- 邮件发送使用的第三方库 ---
+// --- Third-party libraries for email sending ---
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 
-// 定义密钥
+// Define secrets
 const emailUserSecret = defineSecret('EMAIL_USER');
 const emailPassSecret = defineSecret('EMAIL_PASS');
 

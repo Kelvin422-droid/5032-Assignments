@@ -1,4 +1,4 @@
-// 添加测试评分数据
+// Add test rating data
 import { initializeApp } from 'firebase/app'
 import { getFirestore, doc, runTransaction, serverTimestamp } from 'firebase/firestore'
 

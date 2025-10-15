@@ -2,7 +2,7 @@
   <div id="app">
     <h1>Welcome to My Vue App</h1>
     <MyName />
-    <JSON /> <!-- ✅ 插入 JSON 组件 -->
+    <JSON /> <!-- ✅ Insert JSON component -->
   </div>
 </template>
 
@@ -14,7 +14,7 @@ export default {
   name: 'App',
   components: {
     MyName,
-    JSON  // ✅ 别忘了注册组件
+    JSON  // ✅ Don't forget to register the component
   }
 }
 </script>
