@@ -17,7 +17,7 @@ if (!admin.apps.length) admin.initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 const db = admin.firestore();
 
-/** 保留：评分 */
+/** Retained: Rating */
 exports.rate = onCall(async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new Error('unauthenticated');
@@ -55,7 +55,7 @@ exports.rate = onCall(async (request) => {
   return { ok: true };
 });
 
-/** 保留：保存资料 */
+/** Retained: Save Profile */
 exports.saveProfile = onCall(async (request) => {
   const uid = request.auth?.uid;
   const email = request.auth?.token?.email || '';
@@ -91,7 +91,7 @@ exports.saveProfile = onCall(async (request) => {
   return { ok: true };
 });
 
-/** 新增：D2 邮件（Nodemailer + Gmail App Password） */
+/** New: D2 Email (Nodemailer + Gmail App Password) */
 exports.sendEmail = onRequest(
   {
     secrets: [emailUserSecret, emailPassSecret],
@@ -175,7 +175,7 @@ exports.sendEmail = onRequest(
   }
 );
 
-/** 新增：F1 增强管理员邮件功能 */
+/** New: F1 Enhanced Admin Email Function */
 exports.senduseremail = onRequest(
   {
     secrets: [emailUserSecret, emailPassSecret],
@@ -281,7 +281,7 @@ exports.senduseremail = onRequest(
   }
 );
 
-/** 新增：F1 API端点供第三方访问 */
+/** New: F1 API Endpoints for Third-Party Access */
 exports.api = onRequest(
   { cors: true },
   async (req, res) => {
