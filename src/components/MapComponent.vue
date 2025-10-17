@@ -39,14 +39,6 @@
         <div class="col-md-6">
           <div class="d-flex gap-2">
             <button 
-              class="btn btn-success" 
-              @click="getCurrentLocation"
-              :disabled="loadingLocation"
-              aria-label="Get current location"
-            >
-              {{ loadingLocation ? '📍 Locating...' : '📍 My Location' }}
-            </button>
-            <button 
               class="btn btn-info" 
               @click="planRoute"
               :disabled="markers.length < 2"
@@ -135,7 +127,6 @@ let map = null
 let routingControl = null
 
 const searchQuery = ref('')
-const loadingLocation = ref(false)
 const markers = ref([])
 const routeInfo = ref(null)
 
@@ -264,76 +255,6 @@ async function searchLocation() {
       alert('Search service unavailable. Please try one of these cities: Melbourne, Sydney, Brisbane, Perth, Adelaide, Canberra.')
     }
   }
-}
-
-function getCurrentLocation() {
-  if (!navigator.geolocation) {
-    alert('Geolocation is not supported by this browser. Please search for your location manually.')
-    return
-  }
-
-  loadingLocation.value = true
-
-  // First check if geolocation permission is available
-  if ('permissions' in navigator) {
-    navigator.permissions.query({name: 'geolocation'}).then(function(result) {
-      if (result.state === 'denied') {
-        loadingLocation.value = false
-        alert('Location access is denied. Please enable location permissions in your browser settings or search for your location manually.')
-        return
-      }
-      
-      // Proceed with geolocation
-      attemptGeolocation()
-    }).catch(() => {
-      // Fallback if permissions API not available
-      attemptGeolocation()
-    })
-  } else {
-    // Fallback if permissions API not available
-    attemptGeolocation()
-  }
-}
-
-function attemptGeolocation() {
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const lat = position.coords.latitude
-      const lng = position.coords.longitude
-      const latlng = L.latLng(lat, lng)
-
-      map.setView(latlng, 15)
-      addMarker(latlng, 'Your Current Location')
-      loadingLocation.value = false
-    },
-    (error) => {
-      console.error('Geolocation error:', error)
-      loadingLocation.value = false
-      
-      let errorMessage = 'Unable to get your location. '
-      switch(error.code) {
-        case error.PERMISSION_DENIED:
-          errorMessage += 'Location access was denied. Please enable location permissions or search manually.'
-          break
-        case error.POSITION_UNAVAILABLE:
-          errorMessage += 'Location information is unavailable. Please search manually.'
-          break
-        case error.TIMEOUT:
-          errorMessage += 'Location request timed out. Please try again or search manually.'
-          break
-        default:
-          errorMessage += 'Please try searching for your location manually.'
-          break
-      }
-      
-      alert(errorMessage)
-    },
-    {
-      enableHighAccuracy: false, // Changed to false for better compatibility
-      timeout: 15000, // Increased timeout
-      maximumAge: 600000 // Accept cached position up to 10 minutes old
-    }
-  )
 }
 
 async function planRoute() {

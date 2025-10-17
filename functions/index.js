@@ -346,11 +346,30 @@ exports.api = onRequest(
           });
         });
 
-        // Calculate statistics
+        // Calculate statistics using the same logic as /stats endpoint
+        let totalRatings = 0;
+        let totalRatingSum = 0;
+
+        // Use pre-calculated fields from items for consistency with /stats
+        for (const itemDoc of itemsSnapshot.docs) {
+          const itemData = itemDoc.data();
+          const ratingsCount = itemData.ratingsCount || 0;
+          const ratingsSum = itemData.ratingsSum || 0;
+          
+          totalRatings += ratingsCount;
+          totalRatingSum += ratingsSum;
+        }
+
+        // Add direct ratings collection data
+        directRatingsSnapshot.forEach(doc => {
+          const rating = doc.data().rating || 0;
+          totalRatings += 1;
+          totalRatingSum += rating;
+        });
+
         const stats = {
-          totalRatings: ratings.length,
-          averageRating: ratings.length > 0 ? 
-            ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length : 0
+          totalRatings: totalRatings,
+          averageRating: totalRatings > 0 ? Number((totalRatingSum / totalRatings).toFixed(2)) : 0
         };
 
         return res.status(200).json({
@@ -370,7 +389,7 @@ exports.api = onRequest(
         const users = [];
         usersSnapshot.forEach(doc => users.push({ id: doc.id, ...doc.data() }));
 
-        // Collect ratings from items subcollections
+        // Collect ratings from items subcollections based on pre-calculated fields
         let totalRatings = 0;
         let totalRatingSum = 0;
 
