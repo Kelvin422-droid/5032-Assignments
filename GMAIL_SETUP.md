@@ -1,46 +1,46 @@
-# Gmail + Nodemailer 配置指南
+# Gmail + Nodemailer Configuration Guide
 
-## 📧 您已完成的配置
-✅ Firebase Functions已部署
-✅ EMAIL_USER 已设置到Firebase Secret Manager
-✅ EMAIL_PASS 已设置到Firebase Secret Manager
-✅ 前端已指向Firebase Functions端点
+## 📧 Your Completed Configuration
+✅ Firebase Functions deployed
+✅ EMAIL_USER set to Firebase Secret Manager
+✅ EMAIL_PASS set to Firebase Secret Manager
+✅ Frontend pointing to Firebase Functions endpoint
 
-## 🔑 Gmail App Password 设置步骤
+## 🔑 Gmail App Password Setup Steps
 
-### 1. 启用Gmail两步验证
-1. 访问 https://myaccount.google.com/
-2. 点击左侧 "Security" (安全性)
-3. 找到 "2-Step Verification" (两步验证)
-4. 按提示启用两步验证
+### 1. Enable Gmail Two-Step Verification
+1. Visit https://myaccount.google.com/
+2. Click "Security" on the left side
+3. Find "2-Step Verification"
+4. Follow prompts to enable two-step verification
 
-### 2. 生成App Password
-1. 在安全设置中找到 "App passwords" (应用专用密码)
-2. 点击 "Select app" → 选择 "Mail"
-3. 点击 "Select device" → 选择 "Custom name"
-4. 输入名称：FIT5032-Project
-5. 点击 "Generate"
-6. 复制生成的16位密码 (格式类似: abcd efgh ijkl mnop)
+### 2. Generate App Password
+1. In security settings, find "App passwords"
+2. Click "Select app" → Select "Mail"
+3. Click "Select device" → Select "Custom name"
+4. Enter name: FIT5032-Project
+5. Click "Generate"
+6. Copy the generated 16-digit password (format like: abcd efgh ijkl mnop)
 
-### 3. 确认Firebase密钥设置
-您刚才已经通过命令行设置了：
-- EMAIL_USER: 您的Gmail邮箱地址
-- EMAIL_PASS: 刚生成的16位App Password
+### 3. Confirm Firebase Secret Settings
+You have just set via command line:
+- EMAIL_USER: Your Gmail email address
+- EMAIL_PASS: The 16-digit App Password just generated
 
-## ✅ 测试邮件发送
-配置完成后，您可以：
-1. 在Email页面输入收件人邮箱
-2. 填写主题和内容
-3. 点击Send测试
+## ✅ Test Email Sending
+After configuration is complete, you can:
+1. Enter recipient email on Email page
+2. Fill in subject and content
+3. Click Send to test
 
-## 🔧 故障排除
-如果遇到错误：
-1. 确认两步验证已启用
-2. 确认App Password正确输入（无空格）
-3. 确认EMAIL_USER是完整的Gmail地址
-4. 检查Firebase Functions日志
+## 🔧 Troubleshooting
+If you encounter errors:
+1. Confirm two-step verification is enabled
+2. Confirm App Password is correctly entered (no spaces)
+3. Confirm EMAIL_USER is complete Gmail address
+4. Check Firebase Functions logs
 
-## 📝 注意事项
-- App Password只显示一次，请妥善保存
-- 不要使用Gmail登录密码，必须使用App Password
-- 确保Gmail邮箱可以发送外部邮件
+## 📝 Notes
+- App Password is shown only once, please save it properly
+- Do not use Gmail login password, must use App Password
+- Ensure Gmail account can send external emails
